@@ -79,3 +79,20 @@ When prompting Google Stitch (`stitch.withgoogle.com`) for new component additio
 
 > "Create a high-density Formula 1 telemetry component in dark mode (#0b0e14). Use surface panels in #151921 with crisp #232936 borders. Highlight metrics with neon cyan (#00e5ff), optimal green (#10b981), and amber (#ff9100). Align all numeric readouts in monospaced font with subtle pill status indicators."
 
+---
+
+## 6. Awwwards-Caliber Kinetic Motion & Real Imagery Standards
+
+Inspired by award-winning interactive creative experiences (e.g. *baboonbutts.com*, *Awwwards Site of the Day*), PitWall OS incorporates tactile, kinetic, and fluid visual layers:
+
+### 1. Authentic Motorsport Photography Integration
+- **Hero F1 Car Showcases**: Every landing card or header features real, high-resolution F1 car imagery (Ferrari SF-26, Mercedes W17, Red Bull RB22, McLaren MCL39) with dark cinematic gradient fades (`bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/40 to-transparent`).
+- **Circuit Overhead Photography**: Real asphalt and aerial satellite photography for Grand Prix venues (Mexico City, Monza, Spa, Silverstone) with illuminated neon sector lines.
+
+### 2. Kinetic Micro-Interactions & Hover Physics
+- **Magnetic Hover Lift**: All interactive cards feature subtle spring hover transformations (`hover:-translate-y-1.5 hover:shadow-cyan-500/10 hover:border-pitwall-cyan/50 transition-all duration-300`).
+- **Ambient Radial Spotlight Glow**: Cards emit a dynamic radial glow on hover (`hover:before:opacity-100 before:bg-[radial-gradient(600px_circle_at_var(--mouse-x)_var(--mouse-y),rgba(0,229,255,0.08),transparent_40%)]`).
+- **Infinite Marquee Telemetry Tickers**: Smooth, continuous linear ticker scrolling for live sector times, speed traps, and DRS detection warnings.
+- **Pulsing DRS & Track Status Indicators**: Active green/purple micro-sector badges with soft glowing halo pulses.
+
+

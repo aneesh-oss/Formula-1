@@ -2,6 +2,28 @@
 const nextConfig = {
   reactStrictMode: true,
   output: "standalone",
+  images: {
+    unoptimized: true,
+    domains: [
+      "images.unsplash.com",
+      "upload.wikimedia.org",
+      "media.formula1.com",
+    ],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+      {
+        protocol: "https",
+        hostname: "upload.wikimedia.org",
+      },
+      {
+        protocol: "https",
+        hostname: "media.formula1.com",
+      },
+    ],
+  },
   async rewrites() {
     return [
       {
