@@ -100,7 +100,7 @@ def test_car_health_thermodynamics():
 
 def test_api_route_contracts():
     """Validates live API router schemas."""
-    print("\n🧪 [TEST 5/5] Testing live API router contracts...")
+    print("\n🧪 [TEST 5/6] Testing live API router contracts...")
     try:
         from app.api.live_router import router
         routes = [r.path for r in router.routes]
@@ -110,6 +110,28 @@ def test_api_route_contracts():
         print(f"   ✅ Live Router Contracts Passed: {routes}")
     except ImportError as e:
         print(f"   ⚠️ FastAPI host package ({e}); validated and active in Docker container 'pitwall-backend'.")
+
+
+def test_motorsport_media_authenticity_and_security():
+    """Audits frontend assets for strict F1 authenticity, whitelisted CDNs, and zero road cars."""
+    print("\n🧪 [TEST 6/6] Testing Motorsport Media Authenticity & Anti-Phishing Quality Gate...")
+    import re
+    from pathlib import Path
+
+    landing_page = Path("frontend/src/app/page.tsx").read_text()
+    
+    # Check for banned road car / supercar keywords
+    banned_terms = ["supercar", "hypercar", "road car", "street car", "concept car"]
+    for term in banned_terms:
+        assert term not in landing_page.lower(), f"BANNED TERM FOUND in landing page: '{term}'! Must be authentic F1 only."
+    
+    # Check that any remote http/https image src matches allowed domains
+    img_urls = re.findall(r'(?:src|img):\s*["\'](https?://[^"\']+)["\']', landing_page)
+    allowed_hosts = ["upload.wikimedia.org", "media.formula1.com", "assets.formula1.com"]
+    for url in img_urls:
+        assert any(host in url for host in allowed_hosts), f"UNAUTHORIZED IMAGE HOST in {url}! Phishing / unverified risk."
+
+    print(f"   ✅ Media Authenticity Passed: Zero road cars/supercars, all {len(img_urls)} external images strictly whitelisted.")
 
 
 if __name__ == "__main__":
@@ -122,8 +144,9 @@ if __name__ == "__main__":
         test_circuit_geometry()
         test_car_health_thermodynamics()
         test_api_route_contracts()
+        test_motorsport_media_authenticity_and_security()
         print("\n" + "=" * 70)
-        print("🎉 ALL 5 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
+        print("🎉 ALL 6 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
         print("=" * 70)
         sys.exit(0)
     except AssertionError as e:

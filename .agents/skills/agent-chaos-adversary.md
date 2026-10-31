@@ -2,7 +2,7 @@
 name: agent-chaos-adversary
 description: Red team security auditor, chaos testing engineer, and system resilience breaker for PitWall OS
 trigger: manual_or_orchestrated
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Skill: Chaos Adversary & Red-Team System Breaker
@@ -22,6 +22,10 @@ Acts as PitWall OS's dedicated **Red-Team Breaker, Chaos Engineer, and Security 
      - Injects malformed inputs: `phase="INVALID"`, `lap_number=-999`, `s1=NaN`, negative tyre wear, SQL injection strings (`' OR 1=1;--`), and out-of-range driver codes.
    - **Network & Upstream Resiliency**:
      - Simulates upstream API timeouts (OpenF1 returning `HTTP 401/429/500`), dropped SignalR WebSocket packets, and corrupted gzip decompression.
+   - **Media, CDN & Anti-Phishing Chaos (NEW)**:
+     - Injects unwhitelisted malicious external image URLs, tests for SSRF or client script execution.
+     - Injects simulated CDN 404/503 outages to verify graceful SVG/CSS driver livery fallbacks without crashes.
+     - Scans for accidental road-car / supercar contamination in payload dictionaries.
    - **Zero-Cost Policy Enforcement**:
      - Audits for accidental expensive cloud API calls or unmonitored external dependencies.
 
@@ -53,3 +57,4 @@ For every flaw detected, the Adversary must return:
 - Receives attack mandates from [`agent-engineering-manager.md`](./agent-engineering-manager.md).
 - Hands failure findings and exploit steps to [`agent-builder.md`](./agent-builder.md) and [`senior-backend-engineer.md`](./senior-backend-engineer.md) for remediation.
 - Collaborates with [`agent-tester.md`](./agent-tester.md) to add permanent regression tests for every patched vulnerability.
+
