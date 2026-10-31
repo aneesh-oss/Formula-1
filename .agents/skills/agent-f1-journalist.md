@@ -46,3 +46,4 @@ flowchart LR
 
 * **Inputs**: Telemetry from [`f1-data-engineer.md`](./f1-data-engineer.md) & live broadcast events from [`agent-f1-broadcast-intelligence.md`](./agent-f1-broadcast-intelligence.md).
 * **Outputs**: Technical articles saved in `docs/articles/` and served via `/api/v1/articles` to the frontend.
+

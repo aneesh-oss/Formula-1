@@ -69,3 +69,4 @@ flowchart TD
 
 ## 3. Autonomous Slash Command Recommendation
 When you wake up, you can trigger `/goal` or `/teamwork` in chat to orchestrate the virtual team across any of these sprints in one shot!
+
