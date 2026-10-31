@@ -103,3 +103,4 @@ python3 scripts/test-pitwall-suite.py
 - [x] **Test 4**: 4-wheel tire degradation physics model.
 - [x] **Test 5**: Live API router contract adherence (`/stream`, `/latest`, `/qualifying`).
 - [ ] **Test 6**: Next.js build compilation with zero SSR hydration errors.
+
