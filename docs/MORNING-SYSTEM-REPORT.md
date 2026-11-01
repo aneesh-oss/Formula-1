@@ -84,6 +84,14 @@ flowchart TD
    - Interactive table showing Terminal Speed Trap (ST), Intermediate 1 (I1), Intermediate 2 (I2), and Finish Line (FL) speeds with sorting and fastest delta tags.
 4. **Multi-Phase Qualifying Live Dashboard**:
    - Dynamic Q1, Q2, and Q3 Pole Shootout toggles with elimination cut-off lines and Gap vs. Interval mode in [`frontend/src/components/QualifyingTower.tsx`](file:///Users/aneeshsharma/Aneesh/formula%201/frontend/src/components/QualifyingTower.tsx).
+5. **Kinetic Spring Cursor Follower** ([`frontend/src/components/KineticCursor.tsx`](file:///Users/aneeshsharma/Aneesh/formula%201/frontend/src/components/KineticCursor.tsx)):
+   - Inspired by [`darencurtis.sk`](https://darencurtis.sk/en/) and [`baboonbutts.com`](https://baboonbutts.com/); features smooth spring physics, magnetic element targeting, and contextual `[TELEMETRY]`, `[SELECT]`, `[VIEW]` telemetry crosshairs.
+6. **2026 Cadillac Formula 1 Team Spotlight** ([`frontend/src/components/CadillacF1Spotlight.tsx`](file:///Users/aneeshsharma/Aneesh/formula%201/frontend/src/components/CadillacF1Spotlight.tsx)):
+   - Inspired by [`cadillacf1team.com`](https://www.cadillacf1team.com/); showcases the 11th constructor entry with metallic gold/carbon fiber livery, GM Performance twin-turbo V6 hybrid acoustics, and Bottas/Pérez lineup.
+7. **Holographic 3D Driver Cockpit Grid** ([`frontend/src/components/DriverHolographicGrid.tsx`](file:///Users/aneeshsharma/Aneesh/formula%201/frontend/src/components/DriverHolographicGrid.tsx)):
+   - Inspired by top [Dribbble F1 concepts](https://dribbble.com/search/f1-website); features 3D hover perspective tilt, authentic driver portraits, and live biometric telemetry (Heart Rate in BPM, Lateral G-Force, Throttle % application).
+8. **Modernized Aerodynamic Navigation Bar** ([`frontend/src/components/Navigation.tsx`](file:///Users/aneeshsharma/Aneesh/formula%201/frontend/src/components/Navigation.tsx)):
+   - Slanted italic racing speed cuts, dynamic Framer Motion active pill indicator, and real-time Mexico City session track sensors (2,285m Altitude, 42.8°C Track Temp).
 
 ---
 
