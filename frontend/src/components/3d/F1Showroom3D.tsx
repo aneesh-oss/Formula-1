@@ -44,29 +44,40 @@ function F1CarModel({
 }) {
   const { scene } = useGLTF("/models/f1_car.glb");
   const modelRef = useRef<THREE.Group>(null);
-  const [isCalibrated, setIsCalibrated] = useState(false);
 
-  // Auto-calibrate model bounding box, center coordinates, and apply authentic livery shaders
-  useEffect(() => {
-    if (!scene) return;
+  // 1. One-time idempotent geometry normalization (Strictly separated from reactive livery updates)
+  const transform = useMemo(() => {
+    if (!scene) return { scale: 1, position: [0, 0, 0] as [number, number, number] };
 
-    // Calculate actual bounds of raw geometry
+    // Reset raw scene local transforms to pure baseline identity first
+    scene.position.set(0, 0, 0);
+    scene.rotation.set(0, 0, 0);
+    scene.scale.set(1, 1, 1);
+
+    // Compute bounds from unmutated raw geometry
     const box = new THREE.Box3().setFromObject(scene);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
 
-    // Scale model to standard 5.2m F1 regulation length
+    // Scale to official FIA 5.2m single-seater regulation length
     const maxDimension = Math.max(size.x, size.y, size.z);
-    const scaleFactor = maxDimension > 0 ? 5.2 / maxDimension : 1.0;
+    const scale = maxDimension > 0 ? 5.2 / maxDimension : 1.0;
 
-    scene.scale.setScalar(scaleFactor);
+    // Ground tyre contact patches at y = -0.25 (flush on turntable surface)
+    const posX = -center.x * scale;
+    const posY = -box.min.y * scale - 0.25;
+    const posZ = -center.z * scale;
 
-    // Center model at world origin [0, 0, 0] and place tyre contact patches on turntable floor
-    scene.position.x = -center.x * scaleFactor;
-    scene.position.y = -box.min.y * scaleFactor - 0.25;
-    scene.position.z = -center.z * scaleFactor;
+    return {
+      scale,
+      position: [posX, posY, posZ] as [number, number, number],
+    };
+  }, [scene]);
 
-    // Apply high-fidelity metallic automotive livery & carbon materials
+  // 2. Pure reactive livery shader application (Zero impact on scale or position transforms)
+  useEffect(() => {
+    if (!scene) return;
+
     const liveryThreeColor = new THREE.Color(liveryColor);
     const carbonColor = new THREE.Color("#141820");
     const tyreColor = new THREE.Color("#121214");
@@ -81,36 +92,54 @@ function F1CarModel({
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           mats.forEach((m) => {
             if (m instanceof THREE.MeshStandardMaterial) {
-              const name = (m.name || mesh.name || "").toLowerCase();
+              const mName = (m.name || "").toLowerCase();
+              const meshName = (mesh.name || "").toLowerCase();
 
-              // Main bodywork paint & aero wings -> apply team livery
+              // Bodywork paint, color panels, wings, safety cell, sidepods
               if (
-                name.includes("paint") ||
-                name.includes("color") ||
-                name.includes("halo") ||
-                name.includes("wing") ||
-                name.includes("sidepod")
+                mName.includes("paint") ||
+                mName.includes("color") ||
+                mName.includes("halo") ||
+                mName.includes("wing") ||
+                mName.includes("sidepod") ||
+                meshName.includes("paint") ||
+                meshName.includes("safetycell") ||
+                meshName.includes("canopy") ||
+                meshName.includes("nosecone")
               ) {
                 m.color.copy(liveryThreeColor);
-                m.metalness = 0.75;
-                m.roughness = 0.22;
-                m.envMapIntensity = 2.0;
+                m.metalness = 0.72;
+                m.roughness = 0.24;
+                m.envMapIntensity = 2.2;
               }
               // Carbon fiber undertray, floor, and suspension wishbones
-              else if (name.includes("carbon") || name.includes("diffuser") || name.includes("suspension")) {
+              else if (
+                mName.includes("carbon") ||
+                mName.includes("diffuser") ||
+                mName.includes("suspension") ||
+                meshName.includes("carbon") ||
+                meshName.includes("floor")
+              ) {
                 m.color.copy(carbonColor);
                 m.metalness = 0.45;
                 m.roughness = 0.55;
               }
               // Pirelli racing slick tyres
-              else if (name.includes("tyre") || name.includes("tread") || name.includes("wheel") || name.includes("sidewall")) {
+              else if (
+                mName.includes("tyre") ||
+                mName.includes("tread") ||
+                mName.includes("wheel") ||
+                mName.includes("sidewall") ||
+                meshName.includes("tyre") ||
+                meshName.includes("tread")
+              ) {
                 m.color.copy(tyreColor);
                 m.metalness = 0.1;
                 m.roughness = 0.85;
               }
-              // General dark parts -> ensure they are not pitch black against dark background
-              else if (m.color.r < 0.15 && m.color.g < 0.15 && m.color.b < 0.15) {
-                m.color.setRGB(0.28, 0.32, 0.38);
+              // Detail accents (mirrors, decals, steering wheel)
+              else if (mName.includes("detail") || mName.includes("mirror")) {
+                m.color.setRGB(0.35, 0.38, 0.42);
                 m.metalness = 0.6;
                 m.roughness = 0.35;
               }
@@ -121,8 +150,6 @@ function F1CarModel({
         }
       }
     });
-
-    setIsCalibrated(true);
   }, [scene, liveryColor]);
 
   // High-frequency engine rev vibration at 15,000 RPM
@@ -130,14 +157,14 @@ function F1CarModel({
     if (!modelRef.current) return;
     const t = state.clock.getElapsedTime();
     if (isRevving) {
-      modelRef.current.position.y = Math.sin(t * 50) * 0.004;
+      modelRef.current.position.y = transform.position[1] + Math.sin(t * 50) * 0.005;
     } else {
-      modelRef.current.position.y = Math.sin(t * 1.5) * 0.003;
+      modelRef.current.position.y = transform.position[1] + Math.sin(t * 1.5) * 0.002;
     }
   });
 
   return (
-    <group ref={modelRef}>
+    <group ref={modelRef} position={transform.position} scale={transform.scale}>
       <primitive object={scene} />
     </group>
   );
@@ -164,7 +191,7 @@ export default function F1Showroom3D({
     { name: "Mercedes Petronas", color: "#00d2be" },
     { name: "McLaren Papaya", color: "#ff8000" },
     { name: "Cadillac Gold", color: "#f59e0b" },
-    { name: "Red Bull Navy", color: "#0600ef" },
+    { name: "Red Bull Racing Navy", color: "#1d3284" },
   ];
 
   // Dynamic Camera position transition when preset button clicked
@@ -240,18 +267,25 @@ export default function F1Showroom3D({
           className="cursor-grab active:cursor-grabbing"
         >
           {/* Studio Showroom Lighting Rig */}
-          <ambientLight intensity={1.2} />
+          <ambientLight intensity={1.4} />
           <directionalLight
             position={[10, 15, 8]}
-            intensity={3.2}
+            intensity={3.4}
             castShadow
           />
-          <directionalLight position={[-10, 10, -8]} intensity={1.8} />
+          <directionalLight position={[-10, 10, -8]} intensity={2.0} />
+          <spotLight
+            position={[0, 10, 0]}
+            intensity={3.0}
+            angle={0.6}
+            penumbra={0.8}
+            color="#ffffff"
+          />
           {/* Neon Underglow Ambient matching Constructor Livery */}
           <pointLight
             position={[0, 0.4, 0]}
             color={activeLivery}
-            intensity={6.0}
+            intensity={5.0}
             distance={8}
           />
 

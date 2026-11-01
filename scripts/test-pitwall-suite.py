@@ -6,6 +6,8 @@ Executed by: agent-tester & agent-engineering-manager
 
 import sys
 import time
+import re
+from pathlib import Path
 from typing import Any, Dict, List
 
 # Ensure backend path is on sys.path
@@ -158,11 +160,47 @@ def test_frontend_jsx_imports_integrity():
 
 def test_frontend_syntax_and_bracket_balance():
     """Test 8: Verifies TSX/TS syntax, token boundaries, and bracket/brace balance."""
-    print("\n🧪 [TEST 8/8] Testing Frontend TypeScript/TSX Syntax & Balance Gate...")
+    print("\n🧪 [TEST 8/9] Testing Frontend TypeScript/TSX Syntax & Balance Gate...")
     import subprocess
     result = subprocess.run([sys.executable, "scripts/validate-syntax.py"], capture_output=True, text=True)
     assert result.returncode == 0, f"SYNTAX VALIDATION GATE FAILED:\n{result.stdout}\n{result.stderr}"
     print("   ✅ Syntax Gate Passed: 100% of frontend TypeScript/TSX files have valid syntax and balanced blocks.")
+
+
+def test_3d_showroom_livery_idempotency_and_state_transitions():
+    """Test 9: Verifies 3D Showroom geometry idempotency across all constructor livery transitions."""
+    print("\n🧪 [TEST 9/9] Testing 3D Showroom Livery State Machine & Geometry Idempotency...")
+    from pathlib import Path
+    showroom_file = Path("frontend/src/components/3d/F1Showroom3D.tsx")
+    assert showroom_file.exists(), "F1Showroom3D.tsx not found"
+    content = showroom_file.read_text(encoding="utf-8")
+
+    # 1. Verify transform is memoized strictly on [scene], NOT recalculated on liveryColor changes
+    assert "useMemo" in content, "F1CarModel must use useMemo for one-time geometry calibration"
+    assert "transform = useMemo" in content, "F1CarModel must assign memoized transform"
+
+    # 2. Verify that liveryColor useEffect does NOT mutate scene.position or scene.scale
+    # Find the liveryColor useEffect block
+    livery_effect_match = re.search(r"useEffect\(\(\)\s*=>\s*\{.*?\}\s*,\s*\[scene,\s*liveryColor\]\);", content, re.DOTALL)
+    assert livery_effect_match is not None, "Isolated liveryColor material effect not found"
+    effect_code = livery_effect_match.group(0)
+    assert "scene.scale.set" not in effect_code, "CRITICAL FLAW: scene.scale must NEVER be mutated inside liveryColor effect!"
+    assert "scene.position.x" not in effect_code, "CRITICAL FLAW: scene.position must NEVER be mutated inside liveryColor effect!"
+    assert "scene.position.y" not in effect_code, "CRITICAL FLAW: scene.position must NEVER be mutated inside liveryColor effect!"
+    assert "scene.position.z" not in effect_code, "CRITICAL FLAW: scene.position must NEVER be mutated inside liveryColor effect!"
+    assert "setFromObject" not in effect_code, "CRITICAL FLAW: setFromObject must not be invoked inside liveryColor effect!"
+
+    # 3. Verify all 5 constructor liveries are configured
+    expected_teams = ["Ferrari", "Mercedes", "McLaren", "Cadillac", "Red Bull"]
+    for team in expected_teams:
+        assert team in content, f"Constructor livery '{team}' missing from Showroom liveries palette"
+
+    # 4. Verify authentic 3D model asset exists on disk
+    model_path = Path("frontend/public/models/f1_car.glb")
+    assert model_path.exists(), "f1_car.glb not found in frontend/public/models/"
+    assert model_path.stat().st_size > 10_000_000, "f1_car.glb file is smaller than expected 10MB"
+
+    print("   ✅ 3D Idempotency Passed: Transform is strictly decoupled from livery state; zero compounding scale or sinking.")
 
 
 if __name__ == "__main__":
@@ -178,8 +216,9 @@ if __name__ == "__main__":
         test_motorsport_media_authenticity_and_security()
         test_frontend_jsx_imports_integrity()
         test_frontend_syntax_and_bracket_balance()
+        test_3d_showroom_livery_idempotency_and_state_transitions()
         print("\n" + "=" * 70)
-        print("🎉 ALL 8 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
+        print("🎉 ALL 9 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
         print("=" * 70)
         sys.exit(0)
     except AssertionError as e:

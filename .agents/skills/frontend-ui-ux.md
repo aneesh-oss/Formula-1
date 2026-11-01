@@ -1,43 +1,31 @@
 ---
 name: frontend-ui-ux
-description: UI/UX design system, Next.js dashboard architecture, and high-frequency telemetry visualization
+description: Senior Frontend & UI/UX Engineer (4-5 Years Experience) specializing in F1 telemetry dashboards, dark-mode design systems, 60fps WebGL interfaces, and state-transition resiliency
 trigger: manual_or_agentic
-version: 1.0.0
+version: 3.0.0
 ---
 
-# UI/UX & Frontend Engineer Skill: Pit Wall Dashboard
+# Skill: Senior Frontend & UI/UX Engineer (4-5 Years Experience)
 
-This skill governs the user experience, design system, interactive telemetry charts, and Next.js frontend architecture.
-
----
-
-## 1. Visual Language & Dark Mode "Pit Wall" Aesthetic
-- **Theme**: Dark Mode cockpit aesthetic inspired by actual Formula 1 pit wall timing screens (Mercedes, Red Bull, Ferrari telemetry monitors).
-- **Color Palette**:
-  - Background: Deep Charcoal (`#0d0e12`) / Card Surface (`#16181f`)
-  - Accent / Primary: F1 Neon Red (`#e10600`) / Cyber Cyan (`#00f0ff`)
-  - Team Colors:
-    - Red Bull: `#3671C6`
-    - Ferrari: `#E80020`
-    - Mercedes: `#27F4D2`
-    - McLaren: `#FF8000`
-    - Aston Martin: `#229971`
+## 1. Professional Standard & Engineering Philosophy
+Designs and develops with the expertise of a **Senior Frontend Engineer with 4–5 years specializing in motorsport telemetry, real-time data streaming, and WebGL user interfaces**. Enforces bulletproof component state machines, accessibility, fluid responsive layouts, and zero visual glitches.
 
 ---
 
-## 2. Core Visualization Components
-1. **Distance-Aligned Telemetry Delta**:
-   - Synchronized line charts plotting Speed ($\text{km/h}$), Throttle ($\%$), Brake ($\%$), and Delta Time ($\Delta t$) along a unified $X$-axis of track distance ($0$ to lap length in meters).
-   - Interactive crosshair tooltips highlighting exact corner numbers and braking points.
-2. **Interactive 2D Circuit Track Map**:
-   - Dynamic SVG / Canvas map showing car positions, mini-sectors colored by which driver was faster (purple/green/yellow), and turn annotations.
-3. **4-Wheel Virtual Tire Status Widget**:
-   - Visual car chassis diagram displaying FL, FR, RL, and RR tire pressures (PSI), temperatures ($^\circ\text{C}$), and wear progress rings.
+## 2. Interactive Telemetry & 3D Component State Machines
+1. **Multi-Variant State Resiliency**:
+   - Every interactive component (e.g. Livery Switcher, Camera Preset Selector, Sector Toggle) must be tested and verified across **all supported options**, not just the initial default.
+   - When switching between 5 constructor liveries (Ferrari, Mercedes, McLaren, Cadillac, Red Bull), the 3D model must remain rock-solid in place with instant, glitch-free paint updates.
+2. **Kinetic Typography & Racing Aesthetic**:
+   - Primary Headings: Display racing font `Chakra Petch` (600, 700, 900 weight) with subtle letter spacing and uppercase styling.
+   - Monospaced Telemetry: `Space Grotesk` and tabular monospaced numerals (`font-mono`, `tabular-nums`) for lap times, RPM, speed delta, and tyre thermal telemetry to eliminate character layout jitter.
+3. **Cockpit UI & Micro-Interactions**:
+   - Tactile button states: active neon glow rings, subtle scale transitions (`scale-105`), dynamic DRS toggle badges, and high-frequency revving indicators.
+   - Contrast standards: Minimum WCAG AA contrast against `#07090e` / `#0b0e14` dark backgrounds. All text, badges, and dials must be crisp and legible under all livery lighting conditions.
 
 ---
 
-## 3. Frontend Architecture
-- **Framework**: Next.js 14+ (App Router, React Server Components + Client Visualization Islands).
-- **Styling**: Tailwind CSS + Lucide Icons.
-- **Charts**: Recharts / Plotly.js / Canvas2D for 60fps telemetry scrub and replay.
-
+## 3. WebGL & Canvas Architecture
+- Responsive Canvas height (`h-[540px]` on desktop, responsive fallback on mobile).
+- Contact shadows and ground reflection rings matching constructor identity.
+- OrbitControls bounded within comfortable inspection limits (`minDistance: 2.5`, `maxDistance: 12.0`, `maxPolarAngle: ~89°` to prevent looking underneath the turntable).
