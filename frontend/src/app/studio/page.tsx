@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Box,
   Compass,
+  Cpu,
   Eye,
   Flag,
   Flame,

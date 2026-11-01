@@ -114,7 +114,7 @@ def test_api_route_contracts():
 
 def test_motorsport_media_authenticity_and_security():
     """Audits frontend assets for strict F1 authenticity, whitelisted CDNs, and zero road cars."""
-    print("\n🧪 [TEST 6/6] Testing Motorsport Media Authenticity & Anti-Phishing Quality Gate...")
+    print("\n🧪 [TEST 6/7] Testing Motorsport Media Authenticity & Anti-Phishing Quality Gate...")
     import re
     from pathlib import Path
 
@@ -134,6 +134,28 @@ def test_motorsport_media_authenticity_and_security():
     print(f"   ✅ Media Authenticity Passed: Zero road cars/supercars, all {len(img_urls)} external images strictly whitelisted.")
 
 
+def test_frontend_jsx_imports_integrity():
+    """Audits all frontend .tsx files to guarantee zero undefined JSX component references."""
+    print("\n🧪 [TEST 7/7] Testing Frontend Component & JSX Imports Integrity...")
+    import re
+    from pathlib import Path
+
+    tsx_files = list(Path("frontend/src").glob("**/*.tsx"))
+    assert len(tsx_files) > 0, "No TSX files found to inspect"
+
+    missing = []
+    for file in tsx_files:
+        content = file.read_text()
+        tags = set(re.findall(r"<([A-Z][A-Za-z0-9_]*)[\s/>]", content))
+        for tag in tags:
+            pattern = rf"(\bimport\b.*\b{tag}\b|\bfunction\s+{tag}\b|\bconst\s+{tag}\b|\blet\s+{tag}\b|\bclass\s+{tag}\b|\binterface\s+{tag}\b)"
+            if not re.search(pattern, content, re.DOTALL):
+                missing.append(f"{file.name}: <{tag}> used without import/definition")
+
+    assert len(missing) == 0, f"UNDEFINED JSX COMPONENTS DETECTED:\n" + "\n".join(missing)
+    print(f"   ✅ Frontend Integrity Passed: All {len(tsx_files)} TSX components verified with 0 undefined JSX tags.")
+
+
 if __name__ == "__main__":
     print("=" * 70)
     print("🏁 PITWALL OS AUTOMATED TEST SUITE — EXECUTION BY AGENT-TESTER 🏁")
@@ -145,8 +167,9 @@ if __name__ == "__main__":
         test_car_health_thermodynamics()
         test_api_route_contracts()
         test_motorsport_media_authenticity_and_security()
+        test_frontend_jsx_imports_integrity()
         print("\n" + "=" * 70)
-        print("🎉 ALL 6 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
+        print("🎉 ALL 7 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
         print("=" * 70)
         sys.exit(0)
     except AssertionError as e:
