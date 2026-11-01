@@ -35,7 +35,7 @@ const F1Showroom3D = dynamic(() => import("@/components/3d/F1Showroom3D"), {
   ssr: false,
   loading: () => (
     <div className="flex h-[540px] w-full items-center justify-center rounded-2xl border border-[#232938] bg-[#07090e] font-mono text-xs text-gray-500">
-      Loading 3D F1 Single-Seater Showroom (/models/f1_car.glb)...
+      INITIALIZING 3D VEHICLE INSPECTION STUDIO...
     </div>
   ),
 });

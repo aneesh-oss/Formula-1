@@ -16,3 +16,4 @@ for i, m in enumerate(data.get("meshes", [])):
         mat_name = mats[mat_idx].get("name") if mat_idx is not None and mat_idx < len(mats) else "NONE"
         if any(k in mname.lower() or k in mat_name.lower() for k in ["body", "chassis", "car", "paint", "detail", "safety"]):
             print(f"Mesh {i}: {mname} -> Mat: {mat_name}")
+

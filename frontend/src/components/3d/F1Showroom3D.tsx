@@ -194,6 +194,8 @@ export default function F1Showroom3D({
     { name: "Red Bull Racing Navy", color: "#1d3284" },
   ];
 
+  const currentLiveryName = liveries.find((l) => l.color === activeLivery)?.name || "Scuderia Ferrari";
+
   // Dynamic Camera position transition when preset button clicked
   const handlePresetSelect = (key: keyof typeof CAMERA_PRESETS) => {
     setActivePreset(key);
@@ -235,7 +237,7 @@ export default function F1Showroom3D({
             </span>
           </div>
           <h2 className="text-lg font-black text-white uppercase font-sans tracking-tight mt-0.5">
-            FIA Formula 1 World Championship Spec // /models/f1_car.glb
+            {currentLiveryName} // 2026 FIA REGULATION SPEC
           </h2>
         </div>
 

@@ -11,3 +11,4 @@ for i, m in enumerate(data.get("materials", [])):
     pbr = m.get("pbrMetallicRoughness", {})
     tex = pbr.get("baseColorTexture")
     print(f"Mat {i} ({m.get('name')}): baseColorTexture={tex}")
+

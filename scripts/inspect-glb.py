@@ -17,3 +17,4 @@ for i, m in enumerate(data.get("materials", [])):
 print(f"\nMeshes count: {len(data.get('meshes', []))}")
 for i, m in enumerate(data.get("meshes", [])[:20]):
     print(f"Mesh {i}: name={m.get('name')}")
+

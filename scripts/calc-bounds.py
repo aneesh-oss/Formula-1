@@ -26,3 +26,4 @@ print(f"Raw Bounds:")
 print(f"X: {min_x:.4f} to {max_x:.4f} (width: {max_x - min_x:.4f})")
 print(f"Y: {min_y:.4f} to {max_y:.4f} (height: {max_y - min_y:.4f})")
 print(f"Z: {min_z:.4f} to {max_z:.4f} (length: {max_z - min_z:.4f})")
+
