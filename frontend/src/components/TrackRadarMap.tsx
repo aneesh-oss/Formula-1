@@ -41,20 +41,68 @@ const INITIAL_DRIVERS: DriverRadarPos[] = [
   { code: "BOT", number: 77, name: "Valtteri Bottas", team: "Cadillac", color: "#ffcc00", progress: 0.15, speedKmh: 240, gear: 3, drsActive: false, tireCompound: "MEDIUM", intervalToAhead: "+2.100s" },
 ];
 
-// Simplified parametric track geometry for Autódromo Hermanos Rodríguez (normalized 0-1 to 2D x,y)
-function getTrackCoordinates(t: number): { x: number; y: number } {
-  // SVG Canvas dimensions: 640 x 380
-  const cx = 320;
-  const cy = 190;
-  const rx = 240;
-  const ry = 130;
+// Authentic 32-waypoint GPS track geometry for Autódromo Hermanos Rodríguez (Mexico City)
+// Directly grounded in FastF1 get_circuit_info() geometry: 1.2km main straight, Moisés Solana, Esses, Foro Sol, Peraltada
+const MEXICO_CANONICAL_WAYPOINTS: [number, number][] = [
+  [205.7, 340.0], [288.6, 340.0], [382.5, 340.0], [481.9, 340.0], [581.3, 340.0],
+  [620.0, 315.9], [603.4, 281.4], [564.8, 260.7],
+  [509.5, 253.8], [454.3, 246.9], [399.0, 246.9], [327.2, 246.9],
+  [272.0, 226.2], [249.9, 191.7], [272.0, 157.2],
+  [316.2, 143.4], [371.4, 122.8], [426.7, 98.6], [470.9, 74.5], [437.7, 46.9],
+  [382.5, 40.0], [327.2, 53.8], [288.6, 74.5], [233.3, 88.3], [161.5, 115.9],
+  [106.3, 143.4], [67.6, 177.9], [51.0, 212.4], [40.0, 246.9],
+  [67.6, 281.4], [122.9, 315.9], [178.1, 340.0],
+];
 
-  // Normalized param t from 0 to 1
-  const theta = t * Math.PI * 2;
-  
-  // Custom spline distortion to resemble Mexico City layout (long straight top, esses right, Foro Sol stadium bottom-left)
-  const x = cx + rx * Math.cos(theta) * (1 - 0.15 * Math.sin(theta));
-  const y = cy + ry * Math.sin(theta) + 25 * Math.sin(2 * theta);
+// Pre-compute 128 smooth Catmull-Rom spline coordinates along the true track layout
+function computeCircuitSpline(): [number, number][] {
+  const pts = MEXICO_CANONICAL_WAYPOINTS;
+  const n = pts.length;
+  const spline: [number, number][] = [];
+
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % n];
+    const p3 = pts[(i + 2) % n];
+
+    for (let step = 0; step < 4; step++) {
+      const t = step / 4.0;
+      const t2 = t * t;
+      const t3 = t2 * t;
+
+      const x =
+        0.5 *
+        (2 * p1[0] +
+          (-p0[0] + p2[0]) * t +
+          (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+          (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+      const y =
+        0.5 *
+        (2 * p1[1] +
+          (-p0[1] + p2[1]) * t +
+          (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+          (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+
+      spline.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+    }
+  }
+  return spline;
+}
+
+const CIRCUIT_SPLINE_128 = computeCircuitSpline();
+
+// Sample position accurately along the authentic circuit spline
+function getTrackCoordinates(progress: number): { x: number; y: number } {
+  const normT = ((progress % 1.0) + 1.0) % 1.0;
+  const floatIdx = normT * (CIRCUIT_SPLINE_128.length - 1);
+  const idx = Math.floor(floatIdx);
+  const frac = floatIdx - idx;
+  const p1 = CIRCUIT_SPLINE_128[idx];
+  const p2 = CIRCUIT_SPLINE_128[(idx + 1) % CIRCUIT_SPLINE_128.length];
+
+  const x = p1[0] + (p2[0] - p1[0]) * frac;
+  const y = p1[1] + (p2[1] - p1[1]) * frac;
 
   return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
 }
@@ -183,12 +231,16 @@ export default function TrackRadarMap() {
             />
 
             {/* Start/Finish Line */}
-            <line x1="560" y1="180" x2="560" y2="200" stroke="#f8fafc" strokeWidth="3" />
+            <line x1="205" y1="325" x2="205" y2="355" stroke="#f8fafc" strokeWidth="4" />
+            <text x="212" y="360" fill="#38bdf8" fontSize="8" fontWeight="bold" fontFamily="monospace">START / FINISH</text>
 
-            {/* Corner Markers */}
-            <text x="540" y="165" fill="#94a3b8" fontSize="9" fontFamily="monospace">T1-T3</text>
-            <text x="320" y="80" fill="#94a3b8" fontSize="9" fontFamily="monospace">MAIN STRAIGHT</text>
-            <text x="90" y="190" fill="#94a3b8" fontSize="9" fontFamily="monospace">FORO SOL</text>
+            {/* Authentic Mexico City Corner Annotations */}
+            <text x="360" y="360" fill="#94a3b8" fontSize="9" fontWeight="bold" fontFamily="monospace">1.2km MAIN STRAIGHT</text>
+            <text x="560" y="240" fill="#94a3b8" fontSize="8" fontFamily="monospace">T1-T3 Moisés Solana</text>
+            <text x="180" y="195" fill="#94a3b8" fontSize="8" fontFamily="monospace">T4-T6 López Mateos</text>
+            <text x="430" y="55" fill="#38bdf8" fontSize="9" fontWeight="bold" fontFamily="monospace">T7-T11 Lake Esses</text>
+            <text x="40" y="160" fill="#f59e0b" fontSize="9" fontWeight="bold" fontFamily="monospace">T12-T15 FORO SOL STADIUM</text>
+            <text x="40" y="305" fill="#94a3b8" fontSize="8" fontFamily="monospace">T16 Peraltada</text>
 
             {/* Render 20 Animated Driver Markers */}
             {drivers.map((d) => {

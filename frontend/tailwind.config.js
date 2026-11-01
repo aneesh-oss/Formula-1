@@ -27,7 +27,9 @@ module.exports = {
         },
       },
       fontFamily: {
-        mono: ["SF Mono", "Fira Code", "Courier New", "monospace"],
+        racing: ['"Chakra Petch"', "sans-serif"],
+        display: ['"Space Grotesk"', "sans-serif"],
+        mono: ['"JetBrains Mono"', '"SF Mono"', "Fira Code", "monospace"],
       },
     },
   },
