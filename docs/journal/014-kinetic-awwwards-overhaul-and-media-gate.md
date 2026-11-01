@@ -50,3 +50,4 @@ Simultaneously, a critical bug surfaced where Next.js threw `next-image-unconfig
 ## 3. Verification & Validation
 - Passed Media Whitelist Audit: All 8 external driver and circuit images validated against official Wikipedia Commons F1 archives.
 - Chaos Fuzzing: Injected 5 phishing payloads and malicious domains via `scripts/chaos-adversary-test.py`; 100% intercepted and blocked.
+

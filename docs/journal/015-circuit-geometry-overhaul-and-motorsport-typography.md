@@ -40,3 +40,4 @@ User feedback indicated that the early prototype circuit map resembled a generic
 ## 3. Verification & Validation
 - Verified circuit corner names, sector splits, and lap distances matching official FIA race documents.
 - 20-car live GPS simulation renders smoothly at 60 FPS without DOM thrashing.
+

@@ -52,3 +52,4 @@ All agent skills across the virtual organization were updated in [`.agents/skill
 - **`agent-tester` (v3.0)**: Senior QA Automation Engineer. End-to-end multi-variant state transition testing, static AST syntax validation.
 - **`frontend-ui-ux` (v3.0)**: Senior UI/UX Engineer. Complete state machine resilience, kinetic typography, dark-mode pit wall contrast.
 - **`agent-engineering-manager` (v3.0)**: Senior Staff Engineering Manager. Architectural idempotency, automated pre-commit gates, and transparent root-cause tracking.
+

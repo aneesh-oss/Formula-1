@@ -190,3 +190,4 @@ This ledger provides separate, exhaustive tracking for **every individual agent 
    - Hardcoded debug paths (`// /models/f1_car.glb`) look amateurish. Dynamic constructor livery names (`{currentLiveryName} // 2026 FIA REGULATION SPEC`) maintain immersion.
 4. **Authentic Motorsport Ground Truth Over Synthetic Approximations**:
    - Replaced mathematical oval formulas with real FastF1 32-waypoint GPS splines and authentic open-wheel F1 photography.
+
