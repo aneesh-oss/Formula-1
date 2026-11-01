@@ -6,6 +6,8 @@ import Link from "next/link";
 import LiveRaceTicker from "@/components/LiveRaceTicker";
 import TrackRadarMap from "@/components/TrackRadarMap";
 import SpeedTrapMatrix from "@/components/SpeedTrapMatrix";
+import CadillacF1Spotlight from "@/components/CadillacF1Spotlight";
+import DriverHolographicGrid from "@/components/DriverHolographicGrid";
 import {
   Activity,
   ArrowRight,
@@ -65,12 +67,24 @@ const F1_CAR_REGISTRY = {
     s3: "20.47s",
     img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Lando_Norris_2022_Formula_One_tests_Barcelona.jpg/1280px-Lando_Norris_2022_Formula_One_tests_Barcelona.jpg",
   },
+  CADILLAC: {
+    driver: "Valtteri Bottas #77",
+    car: "Cadillac CT-F1 // 01",
+    team: "Cadillac Formula 1 Team",
+    color: "#f59e0b",
+    badge: "11TH CONSTRUCTOR ENTRY",
+    vmax: "351.2 km/h",
+    s1: "27.12s",
+    s2: "29.74s",
+    s3: "20.45s",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+  },
 };
 
 export default function LandingPage() {
   // Interactive Live Demo Scrubber: HAM vs LEC at Monza (Curva Parabolica / Rettifilo)
   const [scrubPercent, setScrubPercent] = useState<number>(35);
-  const [activeCarTab, setActiveCarTab] = useState<"FERRARI" | "MERCEDES" | "MCLAREN">("FERRARI");
+  const [activeCarTab, setActiveCarTab] = useState<"FERRARI" | "MERCEDES" | "MCLAREN" | "CADILLAC">("FERRARI");
   const [imageErrorMap, setImageErrorMap] = useState<Record<string, boolean>>({});
 
   const activeCar = F1_CAR_REGISTRY[activeCarTab];
@@ -155,27 +169,29 @@ export default function LandingPage() {
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Column: Hero Typography & CTA */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center space-x-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-mono font-bold text-pitwall-cyan shadow-lg shadow-cyan-500/10">
-              <Sparkles className="h-3.5 w-3.5 text-cyan-400 animate-spin" />
-              <span>AWWWARDS KINETIC TELEMETRY // v2.6 ENGINE</span>
+            <div className="space-y-4">
+              <div className="inline-flex items-center space-x-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-mono font-bold text-pitwall-cyan shadow-lg shadow-cyan-500/10">
+                <Sparkles className="h-3.5 w-3.5 text-cyan-400 animate-spin" />
+                <span>2026 WORLD CHAMPIONSHIP // KINETIC TELEMETRY OS</span>
+              </div>
+
+              <h1 className="text-5xl sm:text-7xl font-black italic tracking-tighter text-white uppercase font-sans leading-[0.95]">
+                ENGINEERED <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-400 to-amber-300">
+                  FOR THE LIMIT.
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-gray-300 max-w-xl font-mono leading-relaxed">
+                Industrial-grade Formula 1 race intelligence. Real-time 50Hz telemetry pipelines,
+                sub-millisecond DuckDB analytical joins, and live qualifying sector delta physics.
+              </p>
             </div>
-
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight">
-              PitWall OS <br />
-              <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-amber-300 bg-clip-text text-transparent">
-                High-Velocity Telemetry &amp; AI Race Strategy
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-gray-300 max-w-xl font-sans leading-relaxed">
-              Industrial motorsport telemetry engineering at zero infrastructure cost.
-              Combining sub-millisecond DuckDB lakehouse joins, authentic 3D vehicle dynamics,
-              and live broadcast qualifying tracking.
-            </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href="/studio"
+                data-cursor="STUDIO"
                 className="group inline-flex items-center space-x-2.5 rounded-xl bg-gradient-to-r from-pitwall-cyan to-teal-300 px-7 py-4 text-sm font-black text-black transition-all hover:scale-105 hover:shadow-xl hover:shadow-cyan-400/20 active:scale-95"
               >
                 <Activity className="h-4 w-4 transition-transform group-hover:rotate-12" />
@@ -185,6 +201,7 @@ export default function LandingPage() {
 
               <Link
                 href="/strategy"
+                data-cursor="SIMULATOR"
                 className="inline-flex items-center space-x-2 rounded-xl border border-[#2d3748] bg-[#12161f] px-6 py-4 text-sm font-bold text-gray-200 transition-all hover:border-amber-400/50 hover:text-amber-400 hover:scale-105"
               >
                 <Compass className="h-4 w-4 text-amber-400" />
@@ -197,7 +214,7 @@ export default function LandingPage() {
           <div className="lg:col-span-5 relative space-y-3">
             {/* Contender Tabs */}
             <div className="flex items-center space-x-1 p-1 bg-[#0b0e14]/80 backdrop-blur-md rounded-xl border border-[#232936] font-mono text-xs">
-              {(["FERRARI", "MERCEDES", "MCLAREN"] as const).map((tab) => (
+              {(["FERRARI", "MERCEDES", "MCLAREN", "CADILLAC"] as const).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveCarTab(tab)}
@@ -294,6 +311,26 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Baboon Butts Inspired Kinetic Bouncy Telemetry Marquee */}
+      <div className="overflow-hidden border-y border-[#232938] bg-[#0b0e14] py-3 -mx-4 sm:-mx-6 shadow-inner">
+        <div className="flex w-max animate-marquee space-x-8 font-mono text-xs font-black uppercase tracking-widest text-gray-300">
+          <span className="flex items-center space-x-2 text-[#00f0ff]">
+            <span className="h-2 w-2 rounded-full bg-[#00f0ff] animate-ping" />
+            <span>HAMILTON SF-26 ON POLE (1:16.514)</span>
+          </span>
+          <span className="text-gray-600">///</span>
+          <span className="text-amber-400">RUSSELL MERCEDES W17 +0.009s P2</span>
+          <span className="text-gray-600">///</span>
+          <span className="text-red-500">CADILLAC F1 TEAM 11TH CONSTRUCTOR ENTRY</span>
+          <span className="text-gray-600">///</span>
+          <span className="text-emerald-400">DUCKDB LAKEHOUSE: &lt;1.0ms ANALYTICAL JOINS</span>
+          <span className="text-gray-600">///</span>
+          <span className="text-white">RECORD VMAX 354.8 KM/H AT HERMANOS RODRÍGUEZ</span>
+          <span className="text-gray-600">///</span>
+          <span className="text-[#00f0ff]">50Hz LIVE TELEMETRY ENGINE • ZERO CLOUD EGRESS COST</span>
+        </div>
+      </div>
+
       {/* Live Stream Real-Time Race Ingestion Banner */}
       <LiveRaceTicker />
 
@@ -302,6 +339,12 @@ export default function LandingPage() {
 
       {/* Official FIA Speed Trap Velocity Matrix */}
       <SpeedTrapMatrix />
+
+      {/* 2026 Cadillac Formula 1 Team Spotlight */}
+      <CadillacF1Spotlight />
+
+      {/* 2026 Championship Driver Holographic Grid */}
+      <DriverHolographicGrid />
 
       {/* Real Grand Prix Circuits Aerial Showcase */}
       <section className="space-y-6">
@@ -387,117 +430,6 @@ export default function LandingPage() {
                 <Link href="/studio" className="text-pitwall-cyan font-bold hover:underline">
                   Launch &rarr;
                 </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Official Driver Headshots & Telemetry Lineup Showcase */}
-      <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <div className="text-xs font-mono font-bold uppercase tracking-wider text-pitwall-cyan flex items-center space-x-1.5">
-              <Award className="h-3.5 w-3.5 text-amber-400" />
-              <span>Verified Driver Grid &bull; 2026 Championship</span>
-            </div>
-            <h2 className="text-2xl font-black text-white">Championship Drivers &amp; Cockpit Telemetry</h2>
-          </div>
-          <span className="text-xs font-mono text-gray-400">
-            Source: Verified Wikimedia Motorsport Archives (Anti-Phishing Audited)
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            {
-              code: "HAM #44",
-              name: "Lewis Hamilton",
-              team: "Ferrari",
-              color: "#e10600",
-              time: "1:16.514",
-              badge: "POLE",
-              badgeColor: "bg-amber-500 text-black",
-              img: "https://upload.wikimedia.org/wikipedia/commons/c/c0/Lewis_Hamilton_portrait.jpg",
-            },
-            {
-              code: "RUS #63",
-              name: "George Russell",
-              team: "Mercedes",
-              color: "#00d2be",
-              time: "1:16.523",
-              badge: "+0.009s",
-              badgeColor: "bg-teal-500/20 text-teal-400 border border-teal-500/30",
-              img: "https://upload.wikimedia.org/wikipedia/commons/7/7f/George_Russell_2022.jpg",
-            },
-            {
-              code: "LEC #16",
-              name: "Charles Leclerc",
-              team: "Ferrari",
-              color: "#e10600",
-              time: "1:16.633",
-              badge: "+0.119s",
-              badgeColor: "bg-red-500/20 text-red-400 border border-red-500/30",
-              img: "https://upload.wikimedia.org/wikipedia/commons/0/08/Charles-Leclerc.jpg",
-            },
-            {
-              code: "VER #1",
-              name: "Max Verstappen",
-              team: "Red Bull",
-              color: "#0600ef",
-              time: "1:16.692",
-              badge: "+0.178s",
-              badgeColor: "bg-blue-500/20 text-blue-400 border border-blue-500/30",
-              img: "https://upload.wikimedia.org/wikipedia/commons/f/f5/Max_Verstappen_-_Nagy_Futam_2018.jpg",
-            },
-            {
-              code: "NOR #4",
-              name: "Lando Norris",
-              team: "McLaren",
-              color: "#ff8000",
-              time: "1:16.824",
-              badge: "+0.310s",
-              badgeColor: "bg-orange-500/20 text-orange-400 border border-orange-500/30",
-              img: "https://upload.wikimedia.org/wikipedia/commons/2/2b/Lando_Norris_2022.jpg",
-            },
-            {
-              code: "SAI #55",
-              name: "Carlos Sainz",
-              team: "Williams",
-              color: "#005aff",
-              time: "1:18.699",
-              badge: "S1 50.1",
-              badgeColor: "bg-blue-600/20 text-blue-300 border border-blue-500/30",
-              img: "https://upload.wikimedia.org/wikipedia/commons/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
-            },
-          ].map((d) => (
-            <div
-              key={d.code}
-              className="group relative rounded-2xl overflow-hidden border border-[#232936] bg-[#12161f] shadow-lg transition-all duration-300 hover:-translate-y-2 hover:border-cyan-500/50 hover:shadow-cyan-500/15"
-            >
-              <div className="relative h-44 w-full overflow-hidden bg-[#0b0e14]">
-                <Image
-                  src={d.img}
-                  alt={d.name}
-                  fill
-                  unoptimized
-                  className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/30 to-transparent" />
-                
-                <span className={`absolute top-2.5 right-2.5 rounded-full px-2 py-0.5 text-[9px] font-mono font-black ${d.badgeColor}`}>
-                  {d.badge}
-                </span>
-
-                <div className="absolute bottom-2.5 left-2.5 right-2.5 font-mono">
-                  <div className="text-xs font-black text-white truncate">{d.name}</div>
-                  <div className="text-[10px] text-gray-400">{d.team}</div>
-                </div>
-              </div>
-
-              <div className="p-2.5 bg-[#0b0e14] font-mono text-[11px] border-t border-[#1f2633] flex items-center justify-between">
-                <span className="font-bold text-white">{d.code}</span>
-                <span className="text-pitwall-cyan font-bold">{d.time}</span>
               </div>
             </div>
           ))}
