@@ -156,6 +156,15 @@ def test_frontend_jsx_imports_integrity():
     print(f"   ✅ Frontend Integrity Passed: All {len(tsx_files)} TSX components verified with 0 undefined JSX tags.")
 
 
+def test_frontend_syntax_and_bracket_balance():
+    """Test 8: Verifies TSX/TS syntax, token boundaries, and bracket/brace balance."""
+    print("\n🧪 [TEST 8/8] Testing Frontend TypeScript/TSX Syntax & Balance Gate...")
+    import subprocess
+    result = subprocess.run([sys.executable, "scripts/validate-syntax.py"], capture_output=True, text=True)
+    assert result.returncode == 0, f"SYNTAX VALIDATION GATE FAILED:\n{result.stdout}\n{result.stderr}"
+    print("   ✅ Syntax Gate Passed: 100% of frontend TypeScript/TSX files have valid syntax and balanced blocks.")
+
+
 if __name__ == "__main__":
     print("=" * 70)
     print("🏁 PITWALL OS AUTOMATED TEST SUITE — EXECUTION BY AGENT-TESTER 🏁")
@@ -168,8 +177,9 @@ if __name__ == "__main__":
         test_api_route_contracts()
         test_motorsport_media_authenticity_and_security()
         test_frontend_jsx_imports_integrity()
+        test_frontend_syntax_and_bracket_balance()
         print("\n" + "=" * 70)
-        print("🎉 ALL 7 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
+        print("🎉 ALL 8 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
         print("=" * 70)
         sys.exit(0)
     except AssertionError as e:
