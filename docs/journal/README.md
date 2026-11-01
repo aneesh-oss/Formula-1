@@ -23,6 +23,14 @@ This journal serves as the single source of truth for architectural evolution, t
 | [`[ENTRY-011]`](./011-qualifying-timing-tower-and-knockout-zones.md) | 2026-11-01 | Frontend / Ingestion / Qualifying | Broadcast-grade F1 Qualifying timing tower, 22-car classification, Lewis Hamilton P1 (1:17.341), and P15/P16 knockout drop zone. | **Completed** |
 | [`[ENTRY-012]`](./012-f1-race-control-and-gap-intervals.md) | 2026-11-01 | Frontend / Telemetry / Broadcast | Formula1.com Live Race Control weather ribbon, track flag status machine, and Interval vs. Gap timing tower toggle. | **Completed** |
 | [`[ENTRY-013]`](./013-qualifying-q2-q3-progression-and-pole-shootout.md) | 2026-11-01 | Lakehouse / Frontend / Qualifying | RCA and fix for static Q1 lock: implemented full Q1, Q2, and Q3 multi-phase progression with Hamilton Mexico pole position. | **Completed** |
+| [`[ENTRY-014]`](./014-kinetic-awwwards-overhaul-and-media-gate.md) | 2026-11-01 | Visual / Animation / Security | Kinetic magnetic cursor, Cadillac F1 Team 2026 spotlight, holographic 3D driver grid, and zero-road-car anti-phishing media gate. | **Completed** |
+| [`[ENTRY-015]`](./015-circuit-geometry-overhaul-and-motorsport-typography.md) | 2026-11-01 | GPS Geometry / Fonts / Studio | FastF1 32-waypoint authentic Autódromo Hermanos Rodríguez spline, Chakra Petch / Space Grotesk fonts, and studio clutter purge. | **Completed** |
+| [`[ENTRY-016]`](./016-3d-showroom-idempotency-and-senior-skill-evolution.md) | 2026-11-01 | 3D WebGL / CI Gates / Skills | Fixed livery sinking bug via useMemo transform decoupling, added AST syntax & 3D idempotency gates, purged debug UI paths, upgraded team to Senior. | **Completed** |
+
+---
+
+## Dedicated Agent Roster & Skill Tracking
+- **Individual Agent Accountability & Skill Evolution**: Refer to [`AGENT-TRACKING.md`](./AGENT-TRACKING.md) for full individual tracking of every engineer on the team (assigned tasks, deliverables, failures encountered, how skills were upgraded, and operational status).
 
 ---
 
