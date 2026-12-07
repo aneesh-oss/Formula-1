@@ -8,6 +8,8 @@ const nextConfig = {
       "images.unsplash.com",
       "upload.wikimedia.org",
       "media.formula1.com",
+      "assets.formula1.com",
+      "img.redbullcontentpool.com",
     ],
     remotePatterns: [
       {
@@ -21,6 +23,14 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "media.formula1.com",
+      },
+      {
+        protocol: "https",
+        hostname: "assets.formula1.com",
+      },
+      {
+        protocol: "https",
+        hostname: "img.redbullcontentpool.com",
       },
     ],
   },

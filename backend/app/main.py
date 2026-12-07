@@ -2,20 +2,26 @@
 
 import logging
 import os
+import random
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import FastAPI, Query, status
+from fastapi import FastAPI, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, PlainTextResponse
+from opentelemetry import trace
+from opentelemetry.trace import StatusCode
 from pydantic import BaseModel
 
 from app.api.championship_router import router as championship_router
 from app.api.circuits_router import router as circuits_router
 from app.api.dashboard_router import router as dashboard_router
 from app.api.live_router import router as live_router
+from app.api.ops_router import router as ops_router
+from app.api.strategy_router import router as strategy_router
 from app.api.telemetry_router import router as telemetry_router
 from app.services.live_stream import live_stream_service
-from app.telemetry import get_tracer, record_tire_metrics, setup_telemetry
+from app.telemetry import chaos_state, get_tracer, record_tire_metrics, setup_telemetry, telemetry_registry
 
 # Configure application logging
 logging.basicConfig(
@@ -63,12 +69,55 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register F1 Telemetry, Comparison & Tire Physics API Router
+# Register F1 Telemetry, Comparison, Observability & Tire Physics API Routers
 app.include_router(telemetry_router)
 app.include_router(championship_router)
 app.include_router(dashboard_router)
 app.include_router(circuits_router)
 app.include_router(live_router)
+app.include_router(strategy_router)
+app.include_router(ops_router)
+
+
+@app.middleware("http")
+async def observability_and_chaos_middleware(request: Request, call_next):
+    """Annotates active spans with browser traceparent context and applies controlled chaos injection."""
+    span = trace.get_current_span()
+    client_tp = request.headers.get("traceparent")
+    if client_tp and span and span.is_recording():
+        span.set_attribute("client.traceparent", client_tp)
+
+    path = request.url.path
+    if (
+        chaos_state.inject_error_rate_pct > 0
+        and not path.startswith("/api/v1/ops")
+        and path not in ("/health", "/api/v1/health", "/metrics")
+    ):
+        if random.randint(1, 100) <= chaos_state.inject_error_rate_pct:
+            if span and span.is_recording():
+                span.set_status(StatusCode.ERROR, "Chaos fault injection HTTP 503")
+                span.set_attribute("chaos.injected_error", True)
+            return JSONResponse(
+                status_code=503,
+                content={"detail": "SRE Chaos Fault Injection triggered HTTP 503"},
+            )
+
+    return await call_next(request)
+
+
+@app.get(
+    "/metrics",
+    response_class=PlainTextResponse,
+    status_code=status.HTTP_200_OK,
+    tags=["Reliability"],
+    summary="Prometheus metrics exposition endpoint",
+)
+async def prometheus_metrics():
+    """Exposes PitWall OS Golden Signals, DuckDB latencies, GenAI stats, and tire gauges."""
+    return PlainTextResponse(
+        content=telemetry_registry.render_prometheus_metrics(),
+        media_type="text/plain; version=0.0.4",
+    )
 
 
 class HealthResponse(BaseModel):

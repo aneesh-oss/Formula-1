@@ -1,19 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import F1Image from "@/components/F1Image";
+import ThemeLiveryBar from "@/components/ThemeLiveryBar";
+import { TeamThemeProvider, useTeamTheme } from "@/context/TeamThemeContext";
 import LiveRaceTicker from "@/components/LiveRaceTicker";
 import TrackRadarMap from "@/components/TrackRadarMap";
 import SpeedTrapMatrix from "@/components/SpeedTrapMatrix";
 import CadillacF1Spotlight from "@/components/CadillacF1Spotlight";
 import DriverHolographicGrid from "@/components/DriverHolographicGrid";
+import ConstructorCarousel from "@/components/ConstructorCarousel";
+import GrandPrixHero from "@/components/GrandPrixHero";
 import {
   Activity,
   ArrowRight,
   Award,
   BarChart2,
   Box,
+  Clock,
   Compass,
   Cpu,
   Database,
@@ -29,65 +36,30 @@ import {
   Zap,
 } from "lucide-react";
 
-// Curated 2026 Championship Contenders — Strictly Open-Wheel Formula 1 Racing Cars
-const F1_CAR_REGISTRY = {
-  FERRARI: {
-    driver: "Lewis Hamilton #44",
-    car: "Ferrari SF-26 F1",
-    team: "Scuderia Ferrari HP",
-    color: "#e10600",
-    badge: "POLE POSITION • 1:16.514",
-    vmax: "354.8 km/h",
-    s1: "26.88s",
-    s2: "29.48s",
-    s3: "20.15s (POLE)",
-    img: "https://upload.wikimedia.org/wikipedia/commons/9/94/Ferrari_SF-26_of_Lewis_Hamilton_%28028A8067%29.jpg",
-  },
-  MERCEDES: {
-    driver: "George Russell #63",
-    car: "Mercedes-AMG W17 F1",
-    team: "Mercedes-AMG PETRONAS",
-    color: "#00d2be",
-    badge: "P2 (+0.009s) • 1:16.523",
-    vmax: "353.6 km/h",
-    s1: "26.82s (FASTEST)",
-    s2: "29.51s",
-    s3: "20.19s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/George_Russell_2022_Formula_One_tests_Barcelona.jpg/1280px-George_Russell_2022_Formula_One_tests_Barcelona.jpg",
-  },
-  MCLAREN: {
-    driver: "Lando Norris #4",
-    car: "McLaren MCL39 F1",
-    team: "McLaren Formula 1 Team",
-    color: "#ff8000",
-    badge: "P5 (+0.310s) • 1:16.824",
-    vmax: "349.5 km/h",
-    s1: "26.94s",
-    s2: "29.41s (FASTEST)",
-    s3: "20.47s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Lando_Norris_2022_Formula_One_tests_Barcelona.jpg/1280px-Lando_Norris_2022_Formula_One_tests_Barcelona.jpg",
-  },
-  CADILLAC: {
-    driver: "Valtteri Bottas #77",
-    car: "Cadillac CT-F1 // 01",
-    team: "Cadillac Formula 1 Team",
-    color: "#f59e0b",
-    badge: "11TH CONSTRUCTOR ENTRY",
-    vmax: "351.2 km/h",
-    s1: "27.12s",
-    s2: "29.74s",
-    s3: "20.45s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
-  },
-};
+// Client-only dynamic import for 3D F1 Showroom with procedural sponsor decals
+const F1Showroom3D = dynamic(() => import("@/components/3d/F1Showroom3D"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[480px] w-full items-center justify-center rounded-2xl border border-white/10 bg-[#07090e] font-mono text-xs text-gray-500">
+      <div className="flex items-center space-x-2">
+        <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
+        <span>INITIALIZING 3D VEHICLE INSPECTION STUDIO & SPONSOR DECALS...</span>
+      </div>
+    </div>
+  ),
+});
 
 export default function LandingPage() {
-  // Interactive Live Demo Scrubber: HAM vs LEC at Monza (Curva Parabolica / Rettifilo)
-  const [scrubPercent, setScrubPercent] = useState<number>(35);
-  const [activeCarTab, setActiveCarTab] = useState<"FERRARI" | "MERCEDES" | "MCLAREN" | "CADILLAC">("FERRARI");
-  const [imageErrorMap, setImageErrorMap] = useState<Record<string, boolean>>({});
+  return (
+    <TeamThemeProvider>
+      <LandingPageContent />
+    </TeamThemeProvider>
+  );
+}
 
-  const activeCar = F1_CAR_REGISTRY[activeCarTab];
+function LandingPageContent() {
+  const { theme } = useTeamTheme();
+  const [scrubPercent, setScrubPercent] = useState<number>(35);
 
   const demoTelemetry = useMemo(() => {
     const distanceMeters = Math.round((scrubPercent / 100) * 5793);
@@ -159,177 +131,125 @@ export default function LandingPage() {
   }, [scrubPercent]);
 
   return (
-    <div className="space-y-16 pb-20">
-      {/* Awwwards-Inspired Kinetic Hero Section with Real F1 Car Imagery */}
-      <section className="relative overflow-hidden rounded-3xl border border-[#232936] bg-gradient-to-b from-[#151921] via-[#0d1017] to-black p-6 sm:p-12 shadow-2xl">
-        {/* Kinetic Ambient Lighting Glows */}
-        <div className="absolute -top-36 -left-36 h-96 w-96 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none animate-pulse" />
-        <div className="absolute top-1/2 -right-36 h-96 w-96 rounded-full bg-red-600/15 blur-3xl pointer-events-none" />
+    <div className="space-y-16 pb-20 relative">
+      {/* Dynamic Ambient Team Glow in Upper Atmosphere */}
+      <div
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[500px] w-full max-w-5xl rounded-full blur-[160px] opacity-25 transition-all duration-1000 -z-10"
+        style={{ backgroundColor: theme.primaryColor }}
+      />
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Hero Typography & CTA */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-4">
-              <div className="inline-flex items-center space-x-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-mono font-bold text-pitwall-cyan shadow-lg shadow-cyan-500/10">
-                <Sparkles className="h-3.5 w-3.5 text-cyan-400 animate-spin" />
-                <span>2026 WORLD CHAMPIONSHIP // KINETIC TELEMETRY OS</span>
-              </div>
+      {/* Interactive 6-Constructor Team Livery Switcher Ribbon */}
+      <ThemeLiveryBar />
 
-              <h1 className="text-5xl sm:text-7xl font-black italic tracking-tighter text-white uppercase font-sans leading-[0.95]">
-                ENGINEERED <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-400 to-amber-300">
-                  FOR THE LIMIT.
-                </span>
-              </h1>
+      {/* Box Box / Dribbble Grand Prix Hero: Dynamically Themed Header, Driver + Car Layering & Floating Telemetry */}
+      <GrandPrixHero />
 
-              <p className="text-base sm:text-lg text-gray-300 max-w-xl font-mono leading-relaxed">
-                Industrial-grade Formula 1 race intelligence. Real-time 50Hz telemetry pipelines,
-                sub-millisecond DuckDB analytical joins, and live qualifying sector delta physics.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
-                href="/studio"
-                data-cursor="STUDIO"
-                className="group inline-flex items-center space-x-2.5 rounded-xl bg-gradient-to-r from-pitwall-cyan to-teal-300 px-7 py-4 text-sm font-black text-black transition-all hover:scale-105 hover:shadow-xl hover:shadow-cyan-400/20 active:scale-95"
-              >
-                <Activity className="h-4 w-4 transition-transform group-hover:rotate-12" />
-                <span>Launch Telemetry Studio</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-
-              <Link
-                href="/strategy"
-                data-cursor="SIMULATOR"
-                className="inline-flex items-center space-x-2 rounded-xl border border-[#2d3748] bg-[#12161f] px-6 py-4 text-sm font-bold text-gray-200 transition-all hover:border-amber-400/50 hover:text-amber-400 hover:scale-105"
-              >
-                <Compass className="h-4 w-4 text-amber-400" />
-                <span>Strategy Simulator</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Column: Dynamic F1 Championship Car Showcase with Kinetic Glassmorphism */}
-          <div className="lg:col-span-5 relative space-y-3">
-            {/* Contender Tabs */}
-            <div className="flex items-center space-x-1 p-1 bg-[#0b0e14]/80 backdrop-blur-md rounded-xl border border-[#232936] font-mono text-xs">
-              {(["FERRARI", "MERCEDES", "MCLAREN", "CADILLAC"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveCarTab(tab)}
-                  className={`flex-1 py-1.5 px-2 rounded-lg font-bold transition-all text-center ${
-                    activeCarTab === tab
-                      ? "bg-[#1f2633] text-white shadow-md border border-white/10"
-                      : "text-gray-400 hover:text-white"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative rounded-2xl overflow-hidden border border-[#2d3748] bg-[#0b0e14] shadow-2xl transition-all duration-500 hover:-translate-y-1 hover:border-cyan-500/50">
-              {/* Authentic F1 Open-Wheel Single-Seater Racing Car */}
-              <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-gradient-to-br from-[#121620] to-[#07090d]">
-                {!imageErrorMap[activeCar.car] ? (
-                  <Image
-                    src={activeCar.img}
-                    alt={activeCar.car}
-                    fill
-                    priority
-                    unoptimized
-                    onError={() =>
-                      setImageErrorMap((prev) => ({ ...prev, [activeCar.car]: true }))
-                    }
-                    className="object-cover transition-transform duration-700 hover:scale-105"
-                  />
-                ) : (
-                  /* Motorsport Livery Silhouette Wireframe Fallback */
-                  <div className="h-full w-full flex flex-col items-center justify-center p-6 text-center space-y-3">
-                    <div
-                      className="w-16 h-16 rounded-2xl flex items-center justify-center border shadow-xl"
-                      style={{
-                        backgroundColor: `${activeCar.color}20`,
-                        borderColor: activeCar.color,
-                        color: activeCar.color,
-                      }}
-                    >
-                      <Zap className="h-8 w-8" />
-                    </div>
-                    <div>
-                      <div className="text-xl font-black text-white">{activeCar.car}</div>
-                      <div className="text-xs text-gray-400 font-mono">{activeCar.team}</div>
-                    </div>
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/40 to-transparent" />
-
-                {/* Floating Telemetry Badge */}
-                <div className="absolute top-4 left-4 flex items-center space-x-2 bg-black/75 backdrop-blur-md border border-white/20 rounded-full px-3 py-1 font-mono text-xs text-white">
-                  <span
-                    className="h-2 w-2 rounded-full animate-ping"
-                    style={{ backgroundColor: activeCar.color }}
-                  />
-                  <span className="font-bold">{activeCar.badge}</span>
-                </div>
-
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between font-mono">
-                  <div>
-                    <div
-                      className="text-xs font-bold uppercase tracking-wider"
-                      style={{ color: activeCar.color }}
-                    >
-                      {activeCar.driver}
-                    </div>
-                    <div className="text-xl font-black text-white">{activeCar.car}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-xs text-gray-400">Peak Velocity</div>
-                    <div className="text-lg font-black text-amber-400">{activeCar.vmax}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Micro Telemetry Bar */}
-              <div className="grid grid-cols-3 divide-x divide-[#1f2633] border-t border-[#1f2633] bg-[#0e121a] p-3 text-center font-mono text-xs">
-                <div>
-                  <div className="text-[10px] text-gray-500 font-bold uppercase">Sector 1</div>
-                  <div className="text-white font-bold">{activeCar.s1}</div>
-                </div>
-                <div>
-                  <div className="text-[10px] text-gray-500 font-bold uppercase">Sector 2</div>
-                  <div className="text-white font-bold">{activeCar.s2}</div>
-                </div>
-                <div>
-                  <div className="text-[10px] text-gray-500 font-bold uppercase">Sector 3</div>
-                  <div className="text-amber-400 font-bold">{activeCar.s3}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Baboon Butts Inspired Kinetic Bouncy Telemetry Marquee */}
-      <div className="overflow-hidden border-y border-[#232938] bg-[#0b0e14] py-3 -mx-4 sm:-mx-6 shadow-inner">
+      {/* Dynamic Themed Kinetic Bouncy Telemetry Marquee */}
+      <div
+        className="overflow-hidden border-y py-3 -mx-4 sm:-mx-6 shadow-inner transition-colors duration-700 backdrop-blur-md"
+        style={{
+          borderColor: theme.borderTint,
+          backgroundColor: `${theme.surfaceTint}99`,
+        }}
+      >
         <div className="flex w-max animate-marquee space-x-8 font-mono text-xs font-black uppercase tracking-widest text-gray-300">
-          <span className="flex items-center space-x-2 text-[#00f0ff]">
-            <span className="h-2 w-2 rounded-full bg-[#00f0ff] animate-ping" />
-            <span>HAMILTON SF-26 ON POLE (1:16.514)</span>
+          <span className="flex items-center space-x-2" style={{ color: theme.accentColor }}>
+            <span
+              className="h-2 w-2 rounded-full animate-ping"
+              style={{ backgroundColor: theme.accentColor }}
+            />
+            <span>{theme.name}: #{theme.driverNumber} {theme.driverName} ACTIVE</span>
           </span>
           <span className="text-gray-600">///</span>
-          <span className="text-amber-400">RUSSELL MERCEDES W17 +0.009s P2</span>
-          <span className="text-gray-600">///</span>
-          <span className="text-red-500">CADILLAC F1 TEAM 11TH CONSTRUCTOR ENTRY</span>
+          <span className="text-amber-400">CHASSIS SPEC: {theme.chassis}</span>
           <span className="text-gray-600">///</span>
           <span className="text-emerald-400">DUCKDB LAKEHOUSE: &lt;1.0ms ANALYTICAL JOINS</span>
           <span className="text-gray-600">///</span>
           <span className="text-white">RECORD VMAX 354.8 KM/H AT HERMANOS RODRÍGUEZ</span>
           <span className="text-gray-600">///</span>
-          <span className="text-[#00f0ff]">50Hz LIVE TELEMETRY ENGINE • ZERO CLOUD EGRESS COST</span>
+          <span style={{ color: theme.accentColor }}>50Hz LIVE TELEMETRY ENGINE • ZERO CLOUD EGRESS COST</span>
         </div>
       </div>
+
+      {/* Box Box Experience & Real-Time Companion Architecture */}
+      <section className="space-y-8 rounded-3xl border border-white/10 bg-black/40 backdrop-blur-xl p-6 sm:p-10">
+        <div className="max-w-3xl space-y-3">
+          <div className="flex items-center space-x-2 text-xs font-mono font-bold uppercase tracking-wider text-red-500">
+            <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
+            <span>WELCOME TO BOX BOX & PITWALL OS</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+            The Must-Have Experience for Formula 1 Fans
+          </h2>
+          <p className="text-sm sm:text-base text-gray-300 leading-relaxed font-sans">
+            With real-time 50Hz telemetry updates, authentic sponsor liveries, dynamic lock screen telemetry widgets, and an active community across 176 countries, access in-depth race analysis and never miss a green flag with customizable pit wall alerts.
+          </p>
+        </div>
+
+        {/* 3-Card Glassmorphic Bento Grid (Lock Screen, Wrist / Watch, Live Activity) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 font-sans">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-6 space-y-4 hover:border-white/20 transition-all">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-white">
+              <Layers className="h-6 w-6 text-red-500" />
+            </div>
+            <h3 className="text-xl font-bold text-white tracking-tight">Lock Screen widgets</h3>
+            <p className="text-sm text-gray-400 leading-relaxed">
+              With iOS 16+, add widgets to your lock screen to quickly and easily access updates on the latest news, countdown to races, information on your favourite driver/team, and live telemetry deltas.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-6 space-y-4 hover:border-white/20 transition-all">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-white">
+              <Clock className="h-6 w-6 text-amber-400" />
+            </div>
+            <h3 className="text-xl font-bold text-white tracking-tight">Beyond the phone and on your wrist</h3>
+            <p className="text-sm text-gray-400 leading-relaxed">
+              Custom watch faces and personalised watch complications make it easy to stay on top of everything happening in the world of Formula 1. It provides detailed telemetry, tyre wear, and lap times at a glance.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-6 space-y-4 hover:border-white/20 transition-all">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-white">
+              <Activity className="h-6 w-6 text-emerald-400" />
+            </div>
+            <h3 className="text-xl font-bold text-white tracking-tight">Live activity</h3>
+            <p className="text-sm text-gray-400 leading-relaxed">
+              Track the races live on your phones! Formula 1 fans now have something that they have never experienced before. Stay on top of the action with live activity widgets that offer real-time updates on Formula 1.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive 3D Vehicle Inspection Studio & Sponsor Decal Engine */}
+      <section id="3d-showroom" className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <div className="flex items-center space-x-2 text-xs font-mono font-bold uppercase tracking-wider text-amber-400">
+              <Sparkles className="h-4 w-4" />
+              <span>INTERACTIVE WEBGL 3D SHOWROOM & COMMERCIAL SPONSOR DECALS</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white mt-1">
+              {theme.name} — 2026 Single-Seater Inspection
+            </h2>
+            <p className="text-xs sm:text-sm text-gray-400 font-mono">
+              Title Partner: <span className="text-amber-400 font-bold">{theme.titleSponsor}</span> • Technical Sponsors: {theme.keySponsors?.join(", ")}
+            </p>
+          </div>
+          <div className="flex items-center space-x-2 text-xs font-mono text-gray-400">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>PROCEDURAL DECALS ACTIVE // THREE.JS 50HZ</span>
+          </div>
+        </div>
+
+        <F1Showroom3D
+          driver={theme.driverName.slice(0, 3).toUpperCase()}
+          team={theme.name}
+          teamColor={theme.primaryColor}
+        />
+      </section>
+
+      {/* Dribbble-Inspired 2026 World Constructors Kinetic Carousel */}
+      <ConstructorCarousel />
 
       {/* Live Stream Real-Time Race Ingestion Banner */}
       <LiveRaceTicker />
@@ -406,12 +326,16 @@ export default function LandingPage() {
               className="group relative rounded-2xl overflow-hidden border border-[#232936] bg-[#12161f] shadow-lg transition-all duration-300 hover:-translate-y-2 hover:border-cyan-500/50 hover:shadow-cyan-500/10"
             >
               <div className="relative h-44 w-full overflow-hidden">
-                <Image
-                  src={c.img}
+                <F1Image
+                  src={[c.img, "/images/f1_car_studio.jpg"]}
                   alt={c.name}
                   fill
-                  unoptimized
                   className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  fallbackBadge={{
+                    label: c.name,
+                    teamColor: "#00f0ff",
+                    accentColor: "#00f0ff",
+                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/50 to-transparent" />
                 

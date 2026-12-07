@@ -31,6 +31,11 @@ This ledger provides separate, exhaustive tracking for **every individual agent 
 │ Red-Team Chaos Adversary      │ Principal (5+ Years)     │ agent-chaos-adversary.md    │
 │ Backend Lakehouse Engineer    │ Senior (4–5 Years)       │ senior-backend-engineer.md  │
 │ FIA Race Strategy Engineer    │ Senior (4–5 Years)       │ f1-race-engineer.md         │
+│ Executive Creative Director   │ Principal (10+ Years)    │ agent-creative-director.md  │
+│ Digital Media Asset Producer  │ Senior (8+ Years)        │ agent-media-producer.md     │
+│ F1 Domain & Fan Advocate      │ Senior (8+ Years)        │ agent-f1-product-lead.md    │
+│ 3D Livery & Decal Artist      │ Senior (5+ Years)        │ agent-livery-artist.md      │
+│ Commercial & Sponsorship Lead │ Senior (5+ Years)        │ agent-sponsorship-curator.md│
 └───────────────────────────────┴──────────────────────────┴─────────────────────────────┘
 ```
 
@@ -181,6 +186,68 @@ This ledger provides separate, exhaustive tracking for **every individual agent 
 
 ---
 
+---
+
+### 9. `agent-creative-director` — Executive Creative Director & Art Director
+* **Experience Level**: 10+ Years leading creative at top-tier digital agencies and entertainment brands (Red Bull Media House, AKQA, Media.Monks, Apple).
+* **Skill File**: [`.agents/skills/agent-creative-director.md`](../../.agents/skills/agent-creative-director.md) (v1.0.0).
+* **Assigned Scope**: Visual taste, brand adrenaline, typography hierarchy (Syne, Plus Jakarta Sans), color temperature (Grand Prix Crimson `#e10600`), and zero-compromise Awwwards/Dribbble aesthetic standards.
+* **Why This Role Was Missing Previously**:
+  - The team was staffed exclusively by engineers who optimized for database queries, 50Hz WebSockets, and passing tests.
+  - As a result, the UI fell into the "engineer's dashboard" trap: sterile dark gray boxes, small fonts, and data tables with no emotional heartbeat.
+* **Deliverables Completed**:
+  - Directed the complete Dribbble Box-Box redesign ([`GrandPrixHero.tsx`](../../frontend/src/components/GrandPrixHero.tsx)) with crimson diagonal cut, oversized bold titling, and floating holographic cards.
+  - Curated the 2026 World Constructors kinetic carousel ([`ConstructorCarousel.tsx`](../../frontend/src/components/ConstructorCarousel.tsx)).
+* **Current Status**: **Active & Green** (Visual fidelity aligned with premier motorsport standards).
+
+---
+
+### 10. `agent-media-producer` — Digital Media Producer & Content Asset Lead
+* **Experience Level**: 8+ Years in broadcast sports media curation, color grading, and asset rights management.
+* **Skill File**: [`.agents/skills/agent-media-producer.md`](../../.agents/skills/agent-media-producer.md) (v1.0.0).
+* **Assigned Scope**: Autonomous asset discovery, high-res photography, race-action video loops, background masking, and CDN whitelisting.
+* **Prime Directive**: **NEVER ASK THE CLIENT TO SOURCE IMAGES.**
+  - An autonomous agency takes full responsibility for finding, validating, cropping, and rendering world-class assets. Asking the client to find photos was an unacceptable breakdown in agency duty.
+* **Deliverables Completed**:
+  - Autonomously sourced authentic 2024 Chinese GP and Spanish GP high-res race-suit photography for Hamilton, Verstappen, Norris, Leclerc, and Russell.
+  - Purged all obsolete 2018–2022 thumbnails from [`DriverHolographicGrid.tsx`](../../frontend/src/components/DriverHolographicGrid.tsx) and [`GrandPrixHero.tsx`](../../frontend/src/components/GrandPrixHero.tsx).
+* **Current Status**: **Active & Green** (100% contemporary 2024 paddock photography).
+
+---
+
+### 11. `agent-f1-product-lead` — F1 Fan Advocate & Motorsport Domain Lead
+* **Experience Level**: 8+ Years trackside motorsport analysis, FIA sporting/technical regulation tracking, and F1 broadcast telemetry UX.
+* **Skill File**: [`.agents/skills/agent-f1-product-lead.md`](../../.agents/skills/agent-f1-product-lead.md) (v1.0.0).
+* **Assigned Scope**: 100% motorsport authenticity—driver roster fidelity (Hamilton at Ferrari, Cadillac 11th team), sector delta terminology, tire compound thermal ranges, and single-seater aerodynamic accuracy.
+* **Deliverables Completed**:
+  - Verified 2026 grid configuration and Cadillac F1 #77 spotlight.
+  - Enforced single-seater open-wheel requirement (strictly zero road cars or GT supercars).
+* **Current Status**: **Active & Green** (Zero domain inaccuracies).
+
+---
+
+### 12. `agent-livery-artist` — 3D Motorsport Livery & PBR Shader Artist
+* **Experience Level**: 8+ Years in WebGL shaders, Three.js texture baking, UV unwrapping, and automotive race liveries.
+* **Skill File**: [`.agents/skills/agent-livery-artist.md`](../../.agents/skills/agent-livery-artist.md) (v3.0.0).
+* **Assigned Scope**: Transforming raw 3D models into authentic Formula 1 machinery via dedicated PBR materials, authentic team finishes (velvet satin matte navy, Rosso Corsa gloss, silver metallic), exposed aerodynamic carbon fiber, and world-space 3D holographic telemetry pins.
+* **Deliverables Completed**:
+  - Replaced flawed shared material in-place mutations with **Dedicated Isolated Material Architecture** in [`F1Showroom3D.tsx`](../../frontend/src/components/3d/F1Showroom3D.tsx).
+  - Explicitly hid all 56 empty floating decal sticker planes (`mesh.visible = false`) to eliminate z-fighting and solid colored blotches.
+  - Implemented authentic Red Bull velvet satin matte finish (`#0b132b`, `roughness: 0.65`, `metalness: 0.08`) and isolated Sun Yellow nosecone tip (`#ffd600`).
+* **Current Status**: **Active & Green** (All liveries render cleanly with zero cross-contamination).
+
+---
+
+### 13. `agent-sponsorship-curator` — Commercial Partnerships & Sponsor Lead
+* **Experience Level**: 5+ Years in sports marketing, Formula 1 commercial agreements, and brand typography management.
+* **Skill File**: [`.agents/skills/agent-sponsorship-curator.md`](../../.agents/skills/agent-sponsorship-curator.md) (v1.0.0).
+* **Assigned Scope**: Official constructor title sponsors, technical supplier hierarchies, tire manufacturer alignment, and brand badge rendering.
+* **Deliverables Completed**:
+  - Curated complete commercial partner rosters for all 11 constructors across `TeamThemeContext.tsx`, `ConstructorCarousel.tsx`, and `ThemeLiveryBar.tsx`.
+* **Current Status**: **Active & Green** (100% partner taxonomy coverage).
+
+---
+
 ## 3. Summary of Lessons Learned & Collective Team Growth
 1. **Never Put Coordinate Normalization in Reactive Property Effects**:
    - Compounding transforms in `useEffect([scene, liveryColor])` caused the 3D car to sink into the floor. Geometry calibration must be run-once in `useMemo([scene])`.
@@ -190,4 +257,11 @@ This ledger provides separate, exhaustive tracking for **every individual agent 
    - Hardcoded debug paths (`// /models/f1_car.glb`) look amateurish. Dynamic constructor livery names (`{currentLiveryName} // 2026 FIA REGULATION SPEC`) maintain immersion.
 4. **Authentic Motorsport Ground Truth Over Synthetic Approximations**:
    - Replaced mathematical oval formulas with real FastF1 32-waypoint GPS splines and authentic open-wheel F1 photography.
+5. **The Client Never Does Asset Work (The Autonomous Agency Standard)**:
+   - When assets need an upgrade, the agency's Media Producer discovers, color-grades, and integrates them autonomously. Asking the user to search external image repositories is strictly prohibited.
+6. **Global Dynamic Theming Must Be Decoupled from Component State**:
+   - Dynamic constructor theme state must live in a centralized React Context with bidirectional synchronization across Hero contenders, Carousel timers, and manual Livery bars, backing onto root CSS variables (`--team-primary`, `--team-glow`) for zero-reflow 700ms transitions.
+7. **Observability Consoles Must Never Display Hardcoded Mock Telemetry**:
+   - Static `/ops` traces and KPIs create dangerous false confidence. Every span, latency percentile, error budget, Lakehouse scan, and GenAI fallback metric must flow from live OpenTelemetry `ObservabilitySpanProcessor` + Prometheus instrumentation (`sre-observability.md` v2.0.0, `agent-devops-sre.md` v2.0.0).
+
 

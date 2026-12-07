@@ -129,7 +129,13 @@ def test_motorsport_media_authenticity_and_security():
     
     # Check that any remote http/https image src matches allowed domains
     img_urls = re.findall(r'(?:src|img):\s*["\'](https?://[^"\']+)["\']', landing_page)
-    allowed_hosts = ["upload.wikimedia.org", "media.formula1.com", "assets.formula1.com"]
+    allowed_hosts = [
+        "upload.wikimedia.org",
+        "media.formula1.com",
+        "assets.formula1.com",
+        "images.unsplash.com",
+        "img.redbullcontentpool.com",
+    ]
     for url in img_urls:
         assert any(host in url for host in allowed_hosts), f"UNAUTHORIZED IMAGE HOST in {url}! Phishing / unverified risk."
 
@@ -203,6 +209,146 @@ def test_3d_showroom_livery_idempotency_and_state_transitions():
     print("   ✅ 3D Idempotency Passed: Transform is strictly decoupled from livery state; zero compounding scale or sinking.")
 
 
+def test_dynamic_team_theming_engine():
+    """Test 10: Verifies Dynamic Team Theme Engine, CSS Variables, and 6-Team Palette Completeness."""
+    print("\n🧪 [TEST 10/10] Testing Dynamic Team Theme Engine & CSS Variables Injection...")
+    from pathlib import Path
+    theme_file = Path("frontend/src/context/TeamThemeContext.tsx")
+    assert theme_file.exists(), "TeamThemeContext.tsx not found"
+    content = theme_file.read_text(encoding="utf-8")
+
+    # 1. Verify Context, Provider and Hook exports
+    assert "TeamThemeProvider" in content, "TeamThemeProvider must be exported"
+    assert "useTeamTheme" in content, "useTeamTheme hook must be exported"
+    assert "TEAM_THEMES" in content, "TEAM_THEMES registry must be exported"
+
+    # 2. Verify all 6 constructors are configured with authentic motorsport specifications
+    required_teams = ["ferrari", "redbull", "mclaren", "mercedes", "cadillac", "astonmartin"]
+    for team in required_teams:
+        assert f'{team}:' in content or f'"{team}":' in content, f"Constructor '{team}' missing from TEAM_THEMES"
+
+    # 3. Verify CSS variable injection hooks into document.documentElement
+    assert "--team-primary" in content, "--team-primary CSS variable must be injected"
+    assert "--team-glow" in content, "--team-glow CSS variable must be injected"
+    assert "--team-surface" in content, "--team-surface CSS variable must be injected"
+    assert "--team-border" in content, "--team-border CSS variable must be injected"
+
+    # 4. Verify ThemeLiveryBar and GrandPrixHero consume the theme context
+    bar_file = Path("frontend/src/components/ThemeLiveryBar.tsx")
+    assert bar_file.exists(), "ThemeLiveryBar.tsx component not found"
+    assert "useTeamTheme" in bar_file.read_text(encoding="utf-8"), "ThemeLiveryBar must consume useTeamTheme"
+
+    hero_file = Path("frontend/src/components/GrandPrixHero.tsx")
+    assert "useTeamTheme" in hero_file.read_text(encoding="utf-8"), "GrandPrixHero must consume useTeamTheme"
+
+    # 5. Verify globals.css defines fallback root variables
+    css_file = Path("frontend/src/app/globals.css")
+    css_content = css_file.read_text(encoding="utf-8")
+    assert "--team-primary" in css_content, "globals.css :root must define --team-primary"
+    assert "--team-glow" in css_content, "globals.css :root must define --team-glow"
+
+    print("   ✅ Team Theming Passed: All 6 constructor palettes, CSS variable bindings, and sync verified.")
+
+
+def test_ai_race_strategy_engine():
+    """Test 11: Verifies Race Strategy Engine, Tire Degradation Model, and AI Chief Strategist Endpoints."""
+    print("\n🧪 [TEST 11/11] Testing AI Race Strategy Engine & Chief Strategist Service...")
+    from pathlib import Path
+
+    # 1. Verify strategy service existence and mathematical contracts
+    strat_svc = Path("backend/app/services/strategy_service.py")
+    assert strat_svc.exists(), "strategy_service.py not found"
+    strat_content = strat_svc.read_text(encoding="utf-8")
+    assert "StrategyService" in strat_content, "StrategyService class must be defined"
+    assert "simulate_race_strategies" in strat_content, "simulate_race_strategies must be implemented"
+    assert "simulate_undercut" in strat_content, "simulate_undercut must be implemented"
+    assert "CIRCUIT_PROFILES" in strat_content, "CIRCUIT_PROFILES pit loss database must be defined"
+
+    # 2. Verify AI strategy service and Gemini fallback
+    ai_svc = Path("backend/app/services/ai_strategy_service.py")
+    assert ai_svc.exists(), "ai_strategy_service.py not found"
+    ai_content = ai_svc.read_text(encoding="utf-8")
+    assert "AIRaceStrategistService" in ai_content, "AIRaceStrategistService must be defined"
+    assert "generate_strategy_counsel" in ai_content, "generate_strategy_counsel must be implemented"
+    assert "_generate_deterministic_fallback" in ai_content, "Deterministic fallback must be implemented"
+
+    # 3. Verify strategy router endpoints
+    router_file = Path("backend/app/api/strategy_router.py")
+    assert router_file.exists(), "strategy_router.py not found"
+    router_content = router_file.read_text(encoding="utf-8")
+    assert "/simulate" in router_content, "/simulate endpoint must be defined"
+    assert "/ai-recommendation" in router_content, "/ai-recommendation endpoint must be defined"
+    assert "/circuits" in router_content, "/circuits endpoint must be defined"
+
+    # 4. Verify main.py registers the strategy router
+    main_file = Path("backend/app/main.py")
+    assert "strategy_router" in main_file.read_text(encoding="utf-8"), "strategy_router must be registered in main.py"
+
+    # 5. Verify frontend API client and strategy page integration
+    api_file = Path("frontend/src/lib/api.ts")
+    api_content = api_file.read_text(encoding="utf-8")
+    assert "fetchStrategySimulation" in api_content, "fetchStrategySimulation must be exported"
+    assert "fetchAIStrategyRecommendation" in api_content, "fetchAIStrategyRecommendation must be exported"
+
+    page_file = Path("frontend/src/app/strategy/page.tsx")
+    assert page_file.exists(), "strategy/page.tsx not found"
+    page_content = page_file.read_text(encoding="utf-8")
+    assert "fetchStrategySimulation" in page_content, "strategy/page.tsx must call fetchStrategySimulation"
+    assert "fetchAIStrategyRecommendation" in page_content, "strategy/page.tsx must call fetchAIStrategyRecommendation"
+    assert "TEAM RADIO" in page_content, "strategy/page.tsx must display Team Radio transcript console"
+
+    print("   ✅ AI Strategy Passed: Pirelli degradation models, Chief Strategist service, and Pit Wall UI verified.")
+
+
+def test_sre_observability_and_ops_workbench():
+    """Test 12: Verifies Real OpenTelemetry Ring Buffer, /api/v1/ops/* Router, GenAI Spans, Browser RUM, and Live /ops UI."""
+    print("\n🧪 [TEST 12/12] Testing Live SRE Observability Engine & /ops Command Center...")
+    from pathlib import Path
+
+    # 1. Verify OTel Ring Buffer, Golden Signals & ChaosState in telemetry.py
+    tel_file = Path("backend/app/telemetry.py")
+    tel_content = tel_file.read_text(encoding="utf-8")
+    assert "ObservabilitySpanProcessor" in tel_content, "ObservabilitySpanProcessor must capture spans"
+    assert "ObservabilityTelemetryRegistry" in tel_content, "ObservabilityTelemetryRegistry must aggregate metrics"
+    assert "ChaosState" in tel_content, "ChaosState must support controlled fault injection"
+    assert "render_prometheus_metrics" in tel_content, "Prometheus exposition renderer must exist"
+
+    # 2. Verify ops_router.py endpoints and registration in main.py
+    ops_router = Path("backend/app/api/ops_router.py")
+    assert ops_router.exists(), "ops_router.py not found"
+    ops_content = ops_router.read_text(encoding="utf-8")
+    for route in ["/overview", "/traces", "/metrics", "/lakehouse", "/client-events", "/chaos", "/probe"]:
+        assert route in ops_content, f"Missing route {route} in ops_router.py"
+
+    main_content = Path("backend/app/main.py").read_text(encoding="utf-8")
+    assert "ops_router" in main_content, "ops_router must be registered in main.py"
+    assert '"/metrics"' in main_content, "/metrics endpoint must be exposed in main.py"
+
+    # 3. Verify GenAI instrumentation in ai_strategy_service.py
+    ai_content = Path("backend/app/services/ai_strategy_service.py").read_text(encoding="utf-8")
+    assert "gen_ai.strategy.consult" in ai_content, "GenAI root span missing in ai_strategy_service.py"
+    assert "gen_ai.request.model" in ai_content, "gen_ai.request.model attribute missing"
+    assert "telemetry_registry.record_ai_metric" in ai_content, "AI metrics must feed telemetry_registry"
+
+    # 4. Verify OTel Collector config has local Prometheus exporter and no failing 403 default sink
+    otel_cfg = Path("otel/otel-collector-config.yaml").read_text(encoding="utf-8")
+    assert "0.0.0.0:8889" in otel_cfg, "Collector must expose local Prometheus metrics on :8889"
+    assert "memory_limiter" in otel_cfg, "Collector must configure memory_limiter processor"
+
+    # 5. Verify Browser RUM W3C traceparent propagation & non-mock live /ops UI
+    obs_ts = Path("frontend/src/lib/observability.ts")
+    assert obs_ts.exists(), "observability.ts Browser RUM helper missing"
+    assert "createTraceparent" in obs_ts.read_text(encoding="utf-8"), "W3C traceparent generator missing"
+
+    ops_page = Path("frontend/src/app/ops/page.tsx").read_text(encoding="utf-8")
+    assert "fetchOpsOverview" in ops_page, "/ops UI must call live fetchOpsOverview"
+    assert "fetchOpsTraces" in ops_page, "/ops UI must call live fetchOpsTraces"
+    assert "runOpsSyntheticProbe" in ops_page, "/ops UI must integrate synthetic probe runner"
+    assert "otelTraces = [" not in ops_page, "/ops UI must NOT contain static hardcoded mock traces"
+
+    print("   ✅ SRE Observability Passed: Span ring buffer, /api/v1/ops/*, Prometheus /metrics, GenAI spans & live /ops UI verified.")
+
+
 if __name__ == "__main__":
     print("=" * 70)
     print("🏁 PITWALL OS AUTOMATED TEST SUITE — EXECUTION BY AGENT-TESTER 🏁")
@@ -217,8 +363,11 @@ if __name__ == "__main__":
         test_frontend_jsx_imports_integrity()
         test_frontend_syntax_and_bracket_balance()
         test_3d_showroom_livery_idempotency_and_state_transitions()
+        test_dynamic_team_theming_engine()
+        test_ai_race_strategy_engine()
+        test_sre_observability_and_ops_workbench()
         print("\n" + "=" * 70)
-        print("🎉 ALL 9 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
+        print("🎉 ALL 12 TEST SUITES PASSED CLEANLY (100% SUCCESS RATE) 🎉")
         print("=" * 70)
         sys.exit(0)
     except AssertionError as e:

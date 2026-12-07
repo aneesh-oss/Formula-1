@@ -52,6 +52,15 @@ const CIRCUITS = [
   { slug: "sao_paulo", name: "São Paulo Grand Prix — Interlagos", country: "Brazil", len: "4.309 km" },
 ];
 
+const DRIVER_SHOWROOM_SPECS: Record<string, { team: string; teamColor: string }> = {
+  HAM: { team: "Ferrari", teamColor: "#e10600" },
+  LEC: { team: "Ferrari", teamColor: "#e10600" },
+  VER: { team: "Oracle Red Bull Racing", teamColor: "#0b132b" },
+  RUS: { team: "Mercedes", teamColor: "#00d2be" },
+  NOR: { team: "McLaren", teamColor: "#ff8000" },
+  BOT: { team: "Cadillac", teamColor: "#f59e0b" },
+};
+
 export default function TelemetryDashboard() {
   const [selectedCircuit, setSelectedCircuit] = useState("mexico");
   const [selectedYear, setSelectedYear] = useState(2026);
@@ -154,11 +163,16 @@ export default function TelemetryDashboard() {
           </span>
         </div>
 
-        <F1Showroom3D
-          driver={driverA}
-          team={driverA === "HAM" || driverA === "LEC" ? "Ferrari" : driverA === "RUS" ? "Mercedes" : "McLaren"}
-          teamColor={driverA === "HAM" || driverA === "LEC" ? "#e10600" : driverA === "RUS" ? "#00d2be" : driverA === "BOT" ? "#f59e0b" : "#ff8000"}
-        />
+        {(() => {
+          const activeDriverSpec = DRIVER_SHOWROOM_SPECS[driverA] || DRIVER_SHOWROOM_SPECS.HAM;
+          return (
+            <F1Showroom3D
+              driver={driverA}
+              team={activeDriverSpec.team}
+              teamColor={activeDriverSpec.teamColor}
+            />
+          );
+        })()}
       </section>
 
       {/* Executive Strategy Telemetry Metrics */}

@@ -1,81 +1,62 @@
 ---
 name: sre-opentelemetry
-description: OpenTelemetry instrumentation standards, span conventions, and metric definitions for PitWall OS
+description: OpenTelemetry instrumentation standards, span conventions, GenAI attributes, and metric definitions for PitWall OS
 trigger: always_active
-version: 1.0.0
+version: 2.0.0
 ---
 
-# Site Reliability Engineering & OpenTelemetry Standards
+# Site Reliability Engineering & OpenTelemetry Standards (v2.0)
 
 ## 1. Instrumentation Topology
-All PitWall OS services export telemetry using the OpenTelemetry (OTel) standard via OTLP/HTTP to the local collector daemon:
-- **Collector Endpoint**: `http://otel-collector:4318`
-- **Collector Protocol**: OTLP over HTTP (`/v1/traces`, `/v1/metrics`, `/v1/logs`)
-- **Backend Service Name**: `pitwall-backend`
-- **Resource Attributes**:
-  - `service.name`: `pitwall-backend`
-  - `service.namespace`: `pitwall-os`
-  - `service.version`: `0.1.0`
-  - `deployment.environment`: `production` (or `development`)
+All PitWall OS services emit telemetry using the OpenTelemetry (OTel) standard:
+- **Backend Service Name**: `pitwall-backend` (`service.namespace: pitwall-os`)
+- **In-Process Telemetry Store**: `ObservabilitySpanProcessor` + `ObservabilityTelemetryRegistry` in [`backend/app/telemetry.py`](../../backend/app/telemetry.py) captures live spans (`500` ring buffer) and rolling histograms for `/api/v1/ops/*` and `/metrics` (Prometheus exposition).
+- **Collector Endpoint**: `http://otel-collector:4318` (OTLP HTTP `/v1/traces`, `/v1/metrics`, `/v1/logs`; gRPC `:4317`)
+- **Collector Exporters**: Local Prometheus metrics endpoint (`0.0.0.0:8889`) + `debug` exporter (zero unauthenticated 403 failures). Optional New Relic OTLP export lives in `otel/otel-collector-newrelic.yaml`.
 
 ---
 
-## 2. FastAPI Request Tracing
-- All incoming HTTP requests to the FastAPI application must be automatically instrumented using `FastAPIInstrumentor`:
-  ```python
-  from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-
-  FastAPIInstrumentor.instrument_app(app)
-  ```
-- Exclude `/health` or `/metrics` polling endpoints from noisy trace captures if necessary or annotate them with low-priority sampling.
+## 2. FastAPI & W3C TraceContext Propagation
+- `FastAPIInstrumentor` instruments all incoming HTTP routes (excluding noisy `/health`, `/metrics`, and `/api/v1/ops/*` polling endpoints from polluting business trace feeds if needed, while still recording golden-signal histograms).
+- Browser calls via [`frontend/src/lib/api.ts`](../../frontend/src/lib/api.ts) attach a W3C `traceparent` header and report client fetch latencies/errors to `POST /api/v1/ops/client-events`.
 
 ---
 
 ## 3. Custom Spans & Semantic Conventions
-Developers and agents must wrap all analytical, computational, and ingestion operations in explicit spans using the active tracer (`opentelemetry.trace.get_tracer("pitwall.engine")`).
+Developers and agents must wrap all analytical, computational, AI, and ingestion operations in explicit spans using `get_tracer(...)`. On failure, always call `span.record_exception(exc)` and `span.set_status(StatusCode.ERROR, str(exc))`.
 
 ### Required Span Categories & Attributes:
-1. **DuckDB Query Execution**:
-   - Span Name: `duckdb.query`
-   - Attributes:
-     - `db.system`: `"duckdb"`
-     - `db.operation`: `"SELECT"` / `"COPY"`
-     - `db.statement`: SQL text (sanitized)
-     - `f1.circuit`: Circuit identifier (e.g., `"silverstone"`)
-     - `f1.year`: Championship year (e.g., `2024`)
-
-2. **FastF1 Telemetry Ingestion & Caching**:
-   - Span Name: `fastf1.load_session`
-   - Attributes:
-     - `f1.year`: Year
-     - `f1.circuit`: Circuit name
-     - `f1.session`: Session code (`FP1`, `FP2`, `FP3`, `Q`, `SQ`, `R`)
-     - `fastf1.cache_hit`: `true` | `false`
-
-3. **Physics & Machine Learning Computations (Tire Model)**:
-   - Span Name: `physics.tire_model`
-   - Attributes:
-     - `f1.driver`: Driver three-letter code (e.g., `"VER"`, `"NOR"`, `"HAM"`)
-     - `f1.lap_number`: Integer lap index
-     - `f1.compound`: Tire compound (`SOFT`, `MEDIUM`, `HARD`, `INTERMEDIATE`, `WET`)
+1. **DuckDB Query Execution** (`duckdb.query`):
+   - `db.system`: `"duckdb"`, `db.operation`: `"SELECT" | "JOIN_SELECT" | "AGGREGATE_SELECT"`, `db.statement`
+   - `f1.circuit`, `f1.year`, `f1.driver`
+   - Record execution duration in `duckdb.query.duration_ms` Histogram (`< 10ms` SLO).
+2. **FastF1 Telemetry Ingestion & Caching** (`fastf1.load_session`):
+   - `f1.year`, `f1.circuit`, `f1.session`, `fastf1.cache_hit`: `true | false`
+3. **Physics Computations** (`physics.tire_model`, `car.health`):
+   - `f1.driver`, `f1.lap_number`, `f1.compound`
+4. **GenAI Chief Strategist** (`gen_ai.strategy.consult`, `gen_ai.gemini.request`, `gen_ai.fallback.evaluate`):
+   - `gen_ai.system`: `"google_gemini" | "pitwall_deterministic"`
+   - `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.response.is_fallback`
 
 ---
 
-## 4. Custom Metrics & Gauges
-The backend exposes OpenTelemetry metrics to gauge telemetry states across stints:
+## 4. Custom Metrics & Instruments
 
 | Metric Name | Instrument | Unit | Description | Attributes |
 | :--- | :--- | :--- | :--- | :--- |
-| `f1.tire.pressure_psi` | Gauge / Asynchronous Gauge | `psi` | Real-time / modeled tire internal pressure | `driver`, `tire_corner` (`FL`, `FR`, `RL`, `RR`), `compound` |
-| `f1.tire.wear_pct` | Gauge / Asynchronous Gauge | `%` | Percentage tire degradation / wear status | `driver`, `tire_corner`, `stint`, `compound` |
-| `f1.lap.time_seconds` | Histogram | `s` | Lap duration across drivers | `driver`, `lap_number`, `compound`, `is_valid` |
+| `f1.tire.pressure_psi` | ObservableGauge | `psi` | Modeled tire pressure per wheel corner | `driver`, `tire_corner`, `compound` |
+| `f1.tire.wear_pct` | ObservableGauge | `%` | Modeled tire degradation percentage | `driver`, `tire_corner`, `compound` |
+| `f1.lap.time_seconds` | Histogram | `s` | Recorded lap duration | `driver`, `circuit`, `compound` |
+| `duckdb.query.duration_ms` | Histogram | `ms` | In-process DuckDB query latency | `operation`, `cache_hit` |
+| `gen_ai.client.operation.duration` | Histogram | `ms` | Chief Strategist latency | `model`, `mode` |
+| `gen_ai.strategy.requests_total` | Counter | `1` | Strategy consultations by engine mode | `model`, `mode`, `status` |
+| `pitwall.http.requests_total` | Counter | `1` | Tracked API requests | `route`, `method`, `status_code` |
 
 ---
 
-## 5. Exporter Verification
-Verify traces in the OpenTelemetry Collector logs and the upstream New Relic dashboard:
-```bash
-# Verify collector is accepting OTLP data
-curl -v http://localhost:4318/v1/traces -H "Content-Type: application/json" -d '{}'
-```
-
+## 5. Verification Endpoints
+- Live SRE Overview: `GET /api/v1/ops/overview`
+- Live Trace Stream: `GET /api/v1/ops/traces`
+- Prometheus Metrics (Backend): `GET /metrics`
+- Prometheus Metrics (OTel Collector): `GET http://localhost:8889/metrics`
+- Synthetic Workload Probe: `POST /api/v1/ops/probe`

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import F1Image from "@/components/F1Image";
 import { Award, Heart, Gauge, Zap, Flame, Radio, Activity } from "lucide-react";
 
 interface DriverCardData {
@@ -20,7 +21,7 @@ interface DriverCardData {
   s1: string;
   s2: string;
   s3: string;
-  img: string;
+  imgSources: string[];
 }
 
 const DRIVERS_GRID_2026: DriverCardData[] = [
@@ -40,7 +41,11 @@ const DRIVERS_GRID_2026: DriverCardData[] = [
     s1: "26.88s",
     s2: "29.48s",
     s3: "20.15s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/c/c0/Lewis_Hamilton_portrait.jpg",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/L/LEWHAM01_Lewis_Hamilton/lewham01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/3/39/Lewis_Hamilton_2024_Chinese_GP.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
   },
   {
     code: "RUS",
@@ -58,7 +63,11 @@ const DRIVERS_GRID_2026: DriverCardData[] = [
     s1: "26.82s (FASTEST)",
     s2: "29.51s",
     s3: "20.19s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/7/7f/George_Russell_2022.jpg",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/G/GEORUS01_George_Russell/georus01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/7/7f/George_Russell_2022.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
   },
   {
     code: "LEC",
@@ -76,7 +85,11 @@ const DRIVERS_GRID_2026: DriverCardData[] = [
     s1: "26.91s",
     s2: "29.49s",
     s3: "20.23s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/0/08/Charles-Leclerc.jpg",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/C/CHALEC01_Charles_Leclerc/chalec01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/1/1a/2024_Spanish_Grand_Prix_%2853811183158%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
   },
   {
     code: "VER",
@@ -94,7 +107,11 @@ const DRIVERS_GRID_2026: DriverCardData[] = [
     s1: "26.95s",
     s2: "29.44s",
     s3: "20.30s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/f/f5/Max_Verstappen_-_Nagy_Futam_2018.jpg",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/M/MAXVER01_Max_Verstappen/maxver01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/e/e7/Max_Verstappen_2024_Chinese_GP_%28cropped%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
   },
   {
     code: "NOR",
@@ -112,14 +129,18 @@ const DRIVERS_GRID_2026: DriverCardData[] = [
     s1: "26.94s",
     s2: "29.41s (FASTEST)",
     s3: "20.47s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/2/2b/Lando_Norris_2022.jpg",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/L/LANNOR01_Lando_Norris/lannor01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/a/ae/Lando_Norris%2CChinese_GP_2024.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
   },
   {
     code: "BOT",
     number: 77,
     name: "Valtteri Bottas",
     team: "Cadillac Formula 1 Team",
-    teamColor: "#f59e0b",
+    teamColor: "#d97706",
     country: "FIN",
     poleLap: "1:17.310",
     badge: "CADILLAC F1",
@@ -130,7 +151,143 @@ const DRIVERS_GRID_2026: DriverCardData[] = [
     s1: "27.12s",
     s2: "29.74s",
     s3: "20.45s",
-    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/V/VALBOT01_Valtteri_Bottas/valbot01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
+  },
+  {
+    code: "ALO",
+    number: 14,
+    name: "Fernando Alonso",
+    team: "Aston Martin Aramco F1 Team",
+    teamColor: "#00594f",
+    country: "ESP",
+    poleLap: "1:16.980",
+    badge: "ASTON MARTIN",
+    badgeColor: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30",
+    heartRateBpm: 158,
+    lateralG: 4.7,
+    throttlePct: 96,
+    s1: "27.02s",
+    s2: "29.58s",
+    s3: "20.38s",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/F/FERALO01_Fernando_Alonso/feralo01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
+  },
+  {
+    code: "GAS",
+    number: 10,
+    name: "Pierre Gasly",
+    team: "BWT Alpine Formula 1 Team",
+    teamColor: "#0090ff",
+    country: "FRA",
+    poleLap: "1:17.140",
+    badge: "ALPINE F1",
+    badgeColor: "bg-blue-500/20 text-blue-300 border border-blue-500/30",
+    heartRateBpm: 165,
+    lateralG: 4.5,
+    throttlePct: 95,
+    s1: "27.08s",
+    s2: "29.65s",
+    s3: "20.41s",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/P/PIEGAS01_Pierre_Gasly/piegas01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
+  },
+  {
+    code: "BEA",
+    number: 87,
+    name: "Oliver Bearman",
+    team: "MoneyGram Haas F1 Team",
+    teamColor: "#e5e7eb",
+    country: "GBR",
+    poleLap: "1:17.250",
+    badge: "HAAS F1",
+    badgeColor: "bg-red-500/20 text-red-300 border border-red-500/30",
+    heartRateBpm: 169,
+    lateralG: 4.4,
+    throttlePct: 94,
+    s1: "27.14s",
+    s2: "29.70s",
+    s3: "20.41s",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/O/OLIBEA01_Oliver_Bearman/olibea01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
+  },
+  {
+    code: "TSU",
+    number: 22,
+    name: "Yuki Tsunoda",
+    team: "Visa Cash App RB",
+    teamColor: "#1634ca",
+    country: "JPN",
+    poleLap: "1:17.190",
+    badge: "RACING BULLS",
+    badgeColor: "bg-blue-600/20 text-blue-300 border border-blue-500/30",
+    heartRateBpm: 166,
+    lateralG: 4.6,
+    throttlePct: 96,
+    s1: "27.06s",
+    s2: "29.68s",
+    s3: "20.45s",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/Y/YUKTSU01_Yuki_Tsunoda/yuktsu01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
+  },
+  {
+    code: "HUL",
+    number: 27,
+    name: "Nico Hülkenberg",
+    team: "Audi Revolut Formula 1 Team",
+    teamColor: "#d4d4d8",
+    country: "GER",
+    poleLap: "1:17.210",
+    badge: "AUDI WORKS",
+    badgeColor: "bg-zinc-500/20 text-zinc-200 border border-zinc-500/30",
+    heartRateBpm: 161,
+    lateralG: 4.5,
+    throttlePct: 95,
+    s1: "27.10s",
+    s2: "29.69s",
+    s3: "20.42s",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/N/NICHUL01_Nico_Hulkenberg/nichul01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
+  },
+  {
+    code: "ALB",
+    number: 23,
+    name: "Alex Albon",
+    team: "Williams Racing",
+    teamColor: "#005aff",
+    country: "THA",
+    poleLap: "1:17.280",
+    badge: "WILLIAMS F1",
+    badgeColor: "bg-blue-500/20 text-blue-300 border border-blue-500/30",
+    heartRateBpm: 163,
+    lateralG: 4.4,
+    throttlePct: 94,
+    s1: "27.15s",
+    s2: "29.72s",
+    s3: "20.41s",
+    imgSources: [
+      "https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/A/ALEALB01_Alexander_Albon/alealb01.png",
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg/800px-Formula1Gabelhofen2022_%2804%29_%28cropped2%29.jpg",
+      "/images/f1_car_studio.jpg",
+    ],
   },
 ];
 
@@ -175,32 +332,19 @@ export default function DriverHolographicGrid() {
                 style={{ backgroundColor: driver.teamColor }}
               />
 
-              {/* Driver Image Container with Fallback Support */}
+              {/* Driver Image Container with Resilient Multi-Source Fallback Support */}
               <div className="relative h-60 w-full overflow-hidden bg-[#07090d]">
-                {!imgError[driver.code] ? (
-                  <Image
-                    src={driver.img}
-                    alt={driver.name}
-                    fill
-                    unoptimized
-                    onError={() =>
-                      setImgError((prev) => ({ ...prev, [driver.code]: true }))
-                    }
-                    className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                  />
-                ) : (
-                  /* Motorsport Wireframe Fallback */
-                  <div className="h-full w-full flex flex-col items-center justify-center p-6 space-y-2">
-                    <div
-                      className="text-5xl font-black italic tracking-tighter"
-                      style={{ color: driver.teamColor }}
-                    >
-                      #{driver.number}
-                    </div>
-                    <div className="text-lg font-bold text-white">{driver.name}</div>
-                    <div className="text-xs text-gray-400 font-mono">{driver.team}</div>
-                  </div>
-                )}
+                <F1Image
+                  src={driver.imgSources}
+                  alt={driver.name}
+                  fill
+                  className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                  fallbackBadge={{
+                    driverNumber: String(driver.number),
+                    teamColor: driver.teamColor,
+                    label: driver.name,
+                  }}
+                />
 
                 {/* Dark Vignette & Gradient Overlays */}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/50 to-transparent" />

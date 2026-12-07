@@ -2,10 +2,12 @@
 
 import logging
 import os
+import time
 from typing import Any, Dict, List, Optional
 
 import duckdb
-from app.telemetry import get_tracer
+from opentelemetry.trace import StatusCode
+from app.telemetry import chaos_state, get_tracer, telemetry_registry
 
 logger = logging.getLogger("pitwall.duckdb")
 
@@ -45,6 +47,7 @@ class DuckDBManager:
         parquet_path = self._get_driver_parquet_path(year, circuit, session, driver_code)
 
         with self.tracer.start_as_current_span("duckdb.query") as span:
+            t0 = time.perf_counter()
             span.set_attribute("db.system", "duckdb")
             span.set_attribute("db.operation", "SELECT")
             span.set_attribute("f1.year", year)
@@ -52,9 +55,17 @@ class DuckDBManager:
             span.set_attribute("f1.session", session.upper())
             span.set_attribute("f1.driver", driver_code)
 
+            if chaos_state.duckdb_delay_ms > 0:
+                span.set_attribute("chaos.injected_delay_ms", chaos_state.duckdb_delay_ms)
+                time.sleep(chaos_state.duckdb_delay_ms / 1000.0)
+
             if not os.path.exists(parquet_path):
-                span.set_attribute("error", True)
-                span.set_attribute("error.message", f"Parquet file not found: {parquet_path}")
+                msg = f"Parquet file not found: {parquet_path}"
+                span.set_status(StatusCode.ERROR, msg)
+                span.set_attribute("error.message", msg)
+                telemetry_registry.record_duckdb_metric(
+                    "SELECT", round((time.perf_counter() - t0) * 1000.0, 2), is_error=True, cache_hit=False
+                )
                 logger.warning("Parquet file does not exist: %s", parquet_path)
                 return []
 
@@ -105,6 +116,9 @@ class DuckDBManager:
             """
             span.set_attribute("db.statement", query_sql.strip())
             df = self.conn.execute(query_sql, [parquet_path, lap_number]).df()
+            telemetry_registry.record_duckdb_metric(
+                "SELECT", round((time.perf_counter() - t0) * 1000.0, 2), is_error=False, cache_hit=True
+            )
             return df.to_dict(orient="records")
 
     def compare_driver_corners(
@@ -126,6 +140,7 @@ class DuckDBManager:
         path_b = self._get_driver_parquet_path(year, circuit, session, driver_b_code)
 
         with self.tracer.start_as_current_span("duckdb.query") as span:
+            t0 = time.perf_counter()
             span.set_attribute("db.system", "duckdb")
             span.set_attribute("db.operation", "JOIN_SELECT")
             span.set_attribute("f1.year", year)
@@ -134,10 +149,18 @@ class DuckDBManager:
             span.set_attribute("f1.driver_a", driver_a_code)
             span.set_attribute("f1.driver_b", driver_b_code)
 
+            if chaos_state.duckdb_delay_ms > 0:
+                span.set_attribute("chaos.injected_delay_ms", chaos_state.duckdb_delay_ms)
+                time.sleep(chaos_state.duckdb_delay_ms / 1000.0)
+
             if not os.path.exists(path_a) or not os.path.exists(path_b):
                 missing = [p for p in (path_a, path_b) if not os.path.exists(p)]
-                span.set_attribute("error", True)
-                span.set_attribute("error.message", f"Missing parquet files: {missing}")
+                msg = f"Missing parquet files: {missing}"
+                span.set_status(StatusCode.ERROR, msg)
+                span.set_attribute("error.message", msg)
+                telemetry_registry.record_duckdb_metric(
+                    "JOIN_SELECT", round((time.perf_counter() - t0) * 1000.0, 2), is_error=True, cache_hit=False
+                )
                 logger.warning("Missing parquet files for comparison: %s", missing)
                 return []
 
@@ -180,6 +203,9 @@ class DuckDBManager:
             """
             span.set_attribute("db.statement", comparison_sql.strip())
             df = self.conn.execute(comparison_sql, [path_a, lap_number, path_b, lap_number]).df()
+            telemetry_registry.record_duckdb_metric(
+                "JOIN_SELECT", round((time.perf_counter() - t0) * 1000.0, 2), is_error=False, cache_hit=True
+            )
             return df.to_dict(orient="records")
 
     def get_stint_tire_history(
@@ -196,6 +222,7 @@ class DuckDBManager:
         parquet_path = self._get_driver_parquet_path(year, circuit, session, driver_code)
 
         with self.tracer.start_as_current_span("duckdb.query") as span:
+            t0 = time.perf_counter()
             span.set_attribute("db.system", "duckdb")
             span.set_attribute("db.operation", "AGGREGATE_SELECT")
             span.set_attribute("f1.year", year)
@@ -203,9 +230,17 @@ class DuckDBManager:
             span.set_attribute("f1.session", session.upper())
             span.set_attribute("f1.driver", driver_code)
 
+            if chaos_state.duckdb_delay_ms > 0:
+                span.set_attribute("chaos.injected_delay_ms", chaos_state.duckdb_delay_ms)
+                time.sleep(chaos_state.duckdb_delay_ms / 1000.0)
+
             if not os.path.exists(parquet_path):
-                span.set_attribute("error", True)
-                span.set_attribute("error.message", f"Parquet not found: {parquet_path}")
+                msg = f"Parquet not found: {parquet_path}"
+                span.set_status(StatusCode.ERROR, msg)
+                span.set_attribute("error.message", msg)
+                telemetry_registry.record_duckdb_metric(
+                    "AGGREGATE_SELECT", round((time.perf_counter() - t0) * 1000.0, 2), is_error=True, cache_hit=False
+                )
                 return []
 
             stint_sql = """
@@ -229,5 +264,8 @@ class DuckDBManager:
             """
             span.set_attribute("db.statement", stint_sql.strip())
             df = self.conn.execute(stint_sql, [parquet_path]).df()
+            telemetry_registry.record_duckdb_metric(
+                "AGGREGATE_SELECT", round((time.perf_counter() - t0) * 1000.0, 2), is_error=False, cache_hit=True
+            )
             return df.to_dict(orient="records")
 

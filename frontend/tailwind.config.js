@@ -29,6 +29,8 @@ module.exports = {
       fontFamily: {
         racing: ['"Chakra Petch"', "sans-serif"],
         display: ['"Space Grotesk"', "sans-serif"],
+        syne: ['"Syne"', "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', '"Space Grotesk"', "sans-serif"],
         mono: ['"JetBrains Mono"', '"SF Mono"', "Fira Code", "monospace"],
       },
     },
